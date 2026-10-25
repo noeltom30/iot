@@ -1,0 +1,24 @@
+{
+  "report_date": "2026-10-23",
+  "sources_sha256": {
+    "results/metrics.csv": "d58f40f88466bc9f336b488bf135f7c16dcd863cd2b93f859b563e933e8fd4e4",
+    "results/side_metrics.csv": "dabb64c570c22a45fbcf17dc36225f64222b038f8b2af5f72a6ea3ad1f315ec1",
+    "results/fold_metrics.csv": "ad5d2ff06c25c9e9513f9c64ba70909cd09bd058024b9f82e645c9a1da5c8e7d",
+    "results/experiments.csv": "e0ae20520be6d7b334ae38b05248eedf1960e54fb44a78df69f8b59d2bcf4968",
+    "results/oof_predictions.csv": "400800e3eeadae3e45cbb72d62c86211460973c0362c7edceff90865207805d5",
+    "results/tuning.json": "7c219afa474984ce41325b11e763709f8ebd253edc44dbd890a4afcc0b4e3189",
+    "results/fold_assignments.json": "81792e2293eadfeb8c87300228cacf81118e35562e7dca1823e5585b679f9b25",
+    "results/permutation_importance.csv": "8295eb411810ef4343c8d286083f2ff5c93522aabf7fa19288167035ba486e14",
+    "data/processed/audit.json": "99f807547b24d6a251e0464f59d50fa3649881d0315d597107dc165000884628",
+    "data/processed/features.csv": "a2a45fdc7a90e5acd105ee9d9cf1dc5733b7367e670e58cd233650fa12d1b0c0",
+    "config.yaml": "740e4eab6cbc9e504700501d3f52038e3a215087bb1d43230ffc140626d9af10",
+    "src/load_data.py": "47d9c9ed7f3c66c8181c84a818a1e1ebd1f0ae409b635640e9f1235d710b89f5",
+    "src/preprocess.py": "b222c1ed461d6309519917e53bee26ccc3794d41953726b1ab855088c05c4aff",
+    "src/features.py": "4229f7b5dcc2b5e5b082fd83b1860ba09e18df6f4be9b3ad169fa0c70ea9902c",
+    "src/train.py": "f7047971d3f81972a937ec7900571ccd59bc8519176aecdba31bfc82c795aee0",
+    "src/evaluate.py": "aaca0d88fefabd3df59cdf324043af1c57f2beaef5cc56660d53e365b8f67487",
+    "src/predict.py": "64a30a12c2b4c5daa2bb4803c7ec812993393a375d370e075c2f9c8107b18aa3",
+    "app.py": "6926926ef64554a7d36ed9937c8dd044063e1da5ecc6a0e13172b195744cc228"
+  },
+  "report_sha256": "e4cd92b5f2f21638fea76ab2d54504af4e9e22e11e93b24ede23b20f1ffbb344"
+}

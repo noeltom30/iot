@@ -1,0 +1,31 @@
+data:
+  coordinates: data/raw/data_stickfigure_coordinates_sitting
+  scores: data/raw/data_clinical_scoring.xlsx
+  processed: data/processed
+  rater: 1
+  # Verified against RehabAUmc/modys-video/src/features.py.
+  side_suffix: {right: '1', left: '2'}
+preprocessing:
+  fps: 25.0
+  confidence_threshold: 0.8
+  max_gap_frames: 5
+  smoothing_window: 7
+  smoothing_polyorder: 2
+  min_original_coverage: 0.6
+  min_valid_seconds: 2.0
+  min_valid_speed_pairs: 20
+  # Median bilateral shoulder width, computed on confident original observations.
+  normalize: true
+  min_scale_pixels: 5.0
+training:
+  outer_folds: 5
+  inner_folds: 3
+  seed: 42
+  # Selection is nested within each outer training set.
+  tune: true
+  forest_trees: 200
+  permutation_repeats: 10
+  final_model: random_forest
+output:
+  results: results
+  models: models
