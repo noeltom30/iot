@@ -10,18 +10,73 @@ Published coordinate CSVs + clinical workbook
   → confidence filtering and short-gap interpolation
   → posture and movement features
   → nested participant-grouped model evaluation
-  → saved prediction models and a local Streamlit demonstration
+  → saved prediction models and a local React/Bun application
 ```
 
 ## Run the application
 
-From PowerShell in this folder:
+From PowerShell in this folder, after installing frontend dependencies once with `bun install`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+bun run dev
 ```
 
-Open http://127.0.0.1:8501 when the server is ready. You can also run `./run_app.ps1`.
+Open http://127.0.0.1:5173 when the server is ready. You can also run `./run_app.ps1`. Bun starts Vite/React and the local Python analysis API together. The launcher chooses `.venv-win/Scripts/python.exe`, then `.venv/Scripts/python.exe` on Windows, or `.venv/bin/python` elsewhere. Override with the `PYTHON` environment variable. Port 8000 must be free for the Python API.
+
+For a production build served by Bun:
+
+```powershell
+bun run build
+bun run start
+```
+
+Open http://127.0.0.1:3000. Both servers bind to loopback. Stop them with Ctrl+C. The React app does not use Streamlit; `app.py` remains as a legacy demonstration. The web application is local to this repository and has not been deployed externally.
+
+The React website now opens on a project landing page with an illustrated coordinate view, interactive pipeline explanation, live study counts, model errors, research context and FAQs. All diagrams labeled illustrative are explanatory artwork, not patient results. The landing page remains readable even when local data/model artifacts are unavailable.
+
+Use the navigation to open:
+
+- **Project overview** (`#/`): the project introduction and measured results.
+- **Analysis workspace** (`#/workspace`): searchable recordings and timepoint filters, coordinate upload, all original charts/results, playback speeds and wrist trails, a time-window inspector, side-by-side recording comparison, all 12 input features, notes, and downloadable HTML reports.
+- **Research & evidence** (`#/evidence`): complete model metrics, original evaluation figure, all feature importances and experiments, provenance and research limitations.
+- **Demo** (`#/demo`): the original recording workflow and analysis sections in a dark navy theme with periwinkle and teal accents. Large section tiles replace small tabs; CSV/JSON downloads, wrist-position/coverage charts and all evaluation data remain available. Existing `#/classic` links still open this page.
+
+Page navigation is an always-visible tile grid with larger labels, descriptions, icons and an active-page indicator. It uses four columns on wide screens and two on smaller screens. Movement, Evaluation and About are also large section tiles, with the existing keyboard navigation retained.
+
+In the workspace, use **Compare recordings** to select a reference and optionally filter to the same pseudonymous participant. Score differences are descriptive, not treatment-response estimates. **Features & report** creates a standalone HTML report containing whole-recording scores, features, quality and notes; open it in a browser to print or save as PDF. Notes are held in page memory and clear when changing recordings. The time-window inspector computes descriptive window measurements without rerunning or replacing the full-recording score.
+
+**Copy study link** creates a URL such as `http://127.0.0.1:5173/#/workspace?recording=1`. The recipient needs access to that same running website and dataset. A localhost link alone does not publish or transfer the website. Uploaded files and notes are not embedded in links. See [the website upgrade report](reports/project_website_upgrade.md) for implementation and validation details.
+
+After updating an already running demo, stop it with Ctrl+C and run `bun run dev` again so the Python API picks up feature values and comparison metadata. See [the parity checklist](reports/react_demo_parity.md) for the Demo comparison with `app.py`. If port 8000 is occupied by another instance, set `API_PORT` to a free port; both the launcher and Vite proxy use it. Production web port can be overridden with `PORT`.
+
+**Tracking confidence** is the percentage of original frames with finite shoulder, elbow and wrist coordinates and all three landmark likelihoods strictly above the configured cutoff. Interpolated frames never increase this percentage. It describes input coverage, not probability of a correct score. A model-confidence percentage and calibrated prediction interval are unavailable. See [the repository review](reports/repository_review.md) and [completed checklist](TASK_CHECKLIST.md).
+
+### Python environment in this checkout
+
+This checkout was restored and verified on 14 November 2026 using `.venv-win` (native Windows CPython 3.12). Its installed dependency snapshot is `requirements-web.lock.txt`; `requirements.lock.txt` retains the earlier report's environment. If `python` resolves to MSYS/MinGW, use a native Windows CPython interpreter to create the environment, because common scientific Python wheels target native CPython.
+
+For example, with the Windows Python launcher installed:
+
+```powershell
+py -3 -m venv .venv-win
+.\.venv-win\Scripts\python.exe -m pip install -r requirements-web.lock.txt
+.\.venv-win\Scripts\python.exe scripts/download_data.py
+.\.venv-win\Scripts\python.exe -m src.train --experiments
+bun install --frozen-lockfile
+bun run dev
+```
+
+### Verify the React application
+
+```powershell
+.\.venv-win\Scripts\python.exe -m pytest -q
+bun run build
+# In another terminal while bun run start is active:
+$env:LIVE_WEB_URL = 'http://127.0.0.1:3000'
+bun run test:web
+```
+
+The web integration suite requires `LIVE_WEB_URL`; without it, the tests skip. Python API tests also cover confidence versus interpolation, rejected tracking, exact study-file routing, agreement with saved held-out predictions, novel uploads, and strict JSON serialization.
 
 Choose a study recording to see its coordinate-based skeleton animation, movement plots, clinician scores, and held-out predictions. Study examples use a fold model that excluded **all recordings of that participant**. Exact study-file uploads are recognized by SHA-256 and routed to the held-out model when available. Other uploads use the final all-data inference model and are not presented as evaluation results. A modified study file cannot be identified reliably from its coordinates alone.
 
@@ -29,7 +84,7 @@ The interface accepts the published three-row-header DeepLabCut CSV format, incl
 
 ## Reproduce the pipeline
 
-The local `.venv`, downloaded data, processed tables, trained models, and evaluation outputs have already been created in this workspace. To set up a fresh copy, use Python 3.11 or later (the verified environment uses Python 3.13):
+Downloaded data, processed tables, trained models, and evaluation outputs have been restored in this workspace. The commands below describe the original pipeline setup; use a native CPython environment as described above on this machine:
 
 ```powershell
 python -m venv .venv
@@ -155,7 +210,7 @@ The held-out permutation analysis ranked median projected elbow angle highest in
 
 The test suite covers known elbow geometry, constant velocity, normalization invariance, bounded interpolation, long-gap derivatives, confidence rejection, missing-label handling, side matching, duplicate/conflicting joins, participant separation, nested evaluation, and prediction rejection on inadequate data. The app has a separate integration smoke test when trained artifacts are present.
 
-The delivered run passed 22 tests, including app loading, recording switching, arm selection, and the empty-upload state. The generated animation JavaScript passed a syntax check. A live browser visual check could not be completed because no browser session was available through the computer-use connector.
+The original delivery passed 22 tests. The React migration adds Python API/confidence and Bun HTTP integration coverage; current verification is recorded in `reports/repository_review.md`. A live browser visual check remains unavailable because the computer-use connector exposes no browser sessions.
 
 ## Scope and limitations
 

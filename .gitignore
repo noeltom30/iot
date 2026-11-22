@@ -1,4 +1,7 @@
 .venv/
+.venv-win/
+node_modules/
+dist/
 __pycache__/
 .pytest_cache/
 *.pyc

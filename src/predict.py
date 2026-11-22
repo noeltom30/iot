@@ -13,6 +13,7 @@ import pandas as pd
 from src.features import extract_features
 from src.load_data import read_coordinates
 from src.preprocess import prepare_arm
+from src.confidence import tracking_confidence
 
 
 def predict_frame(frame: pd.DataFrame, artifact: dict) -> list[dict]:
@@ -28,6 +29,7 @@ def predict_frame(frame: pd.DataFrame, artifact: dict) -> list[dict]:
             result["predicted_score"] = float(np.clip(artifact["pipeline"].predict(X)[0], 0, 1))
         elif arm.quality["eligible"]:
             result.update(eligible=False, quality_reason="degenerate arm geometry")
+        result.update(tracking_confidence(result))
         output.append(result)
     return output
 

@@ -1,0 +1,13 @@
+{
+  "name": "arm-motion-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/web.ts dev",
+    "build": "tsc --noEmit && vite build",
+    "start": "bun scripts/web.ts start",
+    "test:web": "bun test tests/web.test.ts"
+  },
+  "dependencies": { "react": "^19.2.0", "react-dom": "^19.2.0", "lucide-react": "^0.468.0" },
+  "devDependencies": { "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0", "@types/bun": "^1.3.0", "typescript": "^5.9.0", "vite": "^7.2.0", "@vitejs/plugin-react": "^5.1.0" }
+}
