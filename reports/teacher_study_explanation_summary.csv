@@ -1,0 +1,61 @@
+split,validation,model,test_mae,selected_by_cv,shap_top3,lime_top3,lime_mean_local_r2,lime_fraction_local_r2_below_05
+60_40,group_kfold,mean_baseline,0.2450058754406579,False,[],[],0.5652173913043478,0.43478260869565216
+60_40,group_kfold,median_baseline,0.2391304347826087,False,[],[],1.0,0.0
+60_40,group_kfold,ridge,0.2011365604260608,False,"['angle_median', 'angle_iqr', 'wrist_y_std']","['angle_median', 'speed_std', 'angle_iqr']",0.9522078224428863,0.06521739130434782
+60_40,group_kfold,elastic_net,0.1922825436877345,False,"['angle_median', 'speed_std', 'speed_p90']","['angle_median', 'speed_std', 'speed_p90']",0.9657334286605396,0.043478260869565216
+60_40,group_kfold,svr,0.1953322551016429,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'path_per_valid_second']",0.666782248909453,0.0
+60_40,group_kfold,knn,0.1902173913043478,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'wrist_y_std', 'wrist_radius_p90']",0.39755599207494646,0.9347826086956522
+60_40,group_kfold,decision_tree,0.2017692452475061,False,"['angle_median', 'speed_std', 'wrist_y_std']","['angle_median', 'speed_std', 'angle_std']",0.4221138197562732,0.9130434782608695
+60_40,group_kfold,random_forest,0.1751656961697723,False,"['angle_median', 'speed_std', 'wrist_radius_p90']","['angle_median', 'speed_std', 'speed_p90']",0.6774843569206724,0.0
+60_40,group_kfold,extra_trees,0.1813999691492061,True,"['angle_median', 'speed_std', 'path_per_valid_second']","['angle_median', 'speed_std', 'path_per_valid_second']",0.7699619983675601,0.0
+60_40,group_kfold,gradient_boosting,0.1755397081306964,False,"['angle_median', 'speed_median', 'wrist_radius_p90']","['angle_median', 'speed_std', 'speed_median']",0.6937401451425049,0.021739130434782608
+60_40,leave_one_participant_out,mean_baseline,0.2450058754406579,False,[],[],0.5652173913043478,0.43478260869565216
+60_40,leave_one_participant_out,median_baseline,0.2391304347826087,False,[],[],1.0,0.0
+60_40,leave_one_participant_out,ridge,0.2011365604260608,False,"['angle_median', 'angle_iqr', 'wrist_y_std']","['angle_median', 'speed_std', 'angle_iqr']",0.9522078224428863,0.06521739130434782
+60_40,leave_one_participant_out,elastic_net,0.1922825436877345,False,"['angle_median', 'speed_std', 'speed_p90']","['angle_median', 'speed_std', 'speed_p90']",0.9657334286605396,0.043478260869565216
+60_40,leave_one_participant_out,svr,0.1953322551016429,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'path_per_valid_second']",0.666782248909453,0.0
+60_40,leave_one_participant_out,knn,0.1902173913043478,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'wrist_y_std', 'wrist_radius_p90']",0.39755599207494646,0.9347826086956522
+60_40,leave_one_participant_out,decision_tree,0.2017692452475061,False,"['angle_median', 'speed_std', 'wrist_y_std']","['angle_median', 'speed_std', 'angle_std']",0.4221138197562732,0.9130434782608695
+60_40,leave_one_participant_out,random_forest,0.1725374701024667,False,"['angle_median', 'speed_std', 'angle_range']","['angle_median', 'speed_std', 'angle_range']",0.6989325955466095,0.0
+60_40,leave_one_participant_out,extra_trees,0.1813999691492061,True,"['angle_median', 'speed_std', 'path_per_valid_second']","['angle_median', 'speed_std', 'path_per_valid_second']",0.7699619983675601,0.0
+60_40,leave_one_participant_out,gradient_boosting,0.2195877580216051,False,"['angle_median', 'angle_iqr', 'wrist_radius_median']","['angle_median', 'speed_std', 'wrist_radius_p90']",0.5819541076334227,0.043478260869565216
+70_30,group_kfold,mean_baseline,0.2591989579941388,False,[],[],0.6486486486486487,0.35135135135135137
+70_30,group_kfold,median_baseline,0.2432432432432432,False,[],[],1.0,0.0
+70_30,group_kfold,ridge,0.1588359976757796,False,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'angle_iqr']",0.966020396713294,0.02702702702702703
+70_30,group_kfold,elastic_net,0.1592591535092224,False,"['angle_median', 'speed_std', 'speed_p90']","['angle_median', 'speed_std', 'speed_p90']",0.9699458905567115,0.02702702702702703
+70_30,group_kfold,svr,0.1763383641384699,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'path_per_valid_second']",0.5132997565003216,0.6486486486486487
+70_30,group_kfold,knn,0.1779279279279279,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'speed_std', 'angle_std']",0.25788238620258563,0.9459459459459459
+70_30,group_kfold,decision_tree,0.1456081081081081,False,"['angle_median', 'speed_std', 'angle_range']","['speed_std', 'angle_median', 'wrist_x_std']",0.507645466038376,0.4864864864864865
+70_30,group_kfold,random_forest,0.1630810006435006,False,"['angle_median', 'speed_std', 'speed_median']","['angle_median', 'speed_std', 'angle_range']",0.5371705680800437,0.3783783783783784
+70_30,group_kfold,extra_trees,0.160261811475975,True,"['angle_median', 'speed_std', 'path_per_valid_second']","['angle_median', 'speed_std', 'path_per_valid_second']",0.7183508783289372,0.0
+70_30,group_kfold,gradient_boosting,0.1490792347800373,False,"['angle_median', 'speed_std', 'speed_median']","['speed_std', 'angle_median', 'speed_median']",0.7225920858015786,0.0
+70_30,leave_one_participant_out,mean_baseline,0.2591989579941388,False,[],[],0.6486486486486487,0.35135135135135137
+70_30,leave_one_participant_out,median_baseline,0.2432432432432432,False,[],[],1.0,0.0
+70_30,leave_one_participant_out,ridge,0.1588359976757796,False,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'angle_iqr']",0.966020396713294,0.02702702702702703
+70_30,leave_one_participant_out,elastic_net,0.1626400613437615,False,"['angle_median', 'speed_std', 'path_per_valid_second']","['angle_median', 'speed_std', 'path_per_valid_second']",0.9791688188570652,0.0
+70_30,leave_one_participant_out,svr,0.1763383641384699,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'path_per_valid_second']",0.5132997565003216,0.6486486486486487
+70_30,leave_one_participant_out,knn,0.1779279279279279,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'speed_std', 'angle_std']",0.25788238620258563,0.9459459459459459
+70_30,leave_one_participant_out,decision_tree,0.1456081081081081,False,"['angle_median', 'speed_std', 'angle_range']","['speed_std', 'angle_median', 'wrist_x_std']",0.507645466038376,0.4864864864864865
+70_30,leave_one_participant_out,random_forest,0.1630810006435006,False,"['angle_median', 'speed_std', 'speed_median']","['angle_median', 'speed_std', 'angle_range']",0.5371705680800437,0.3783783783783784
+70_30,leave_one_participant_out,extra_trees,0.160261811475975,True,"['angle_median', 'speed_std', 'path_per_valid_second']","['angle_median', 'speed_std', 'path_per_valid_second']",0.7183508783289372,0.0
+70_30,leave_one_participant_out,gradient_boosting,0.1490792347800373,False,"['angle_median', 'speed_std', 'speed_median']","['speed_std', 'angle_median', 'speed_median']",0.7225920858015786,0.0
+80_20,group_kfold,mean_baseline,0.2341999103541013,False,[],[],0.5652173913043478,0.43478260869565216
+80_20,group_kfold,median_baseline,0.217391304347826,False,[],[],1.0,0.0
+80_20,group_kfold,ridge,0.1417102422665289,True,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'wrist_y_std']",0.9534425901849304,0.043478260869565216
+80_20,group_kfold,elastic_net,0.1433672311245778,False,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'wrist_y_std']",0.9471100029527099,0.043478260869565216
+80_20,group_kfold,svr,0.1384336688353158,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'speed_p90']",0.6499337457766999,0.0
+80_20,group_kfold,knn,0.177536231884058,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'speed_std', 'angle_range']",0.3655791909913591,0.9130434782608695
+80_20,group_kfold,decision_tree,0.1421842650103519,False,"['angle_median', 'path_per_valid_second', 'angle_iqr']","['angle_median', 'path_per_valid_second', 'angle_iqr']",0.37986949074151055,0.9130434782608695
+80_20,group_kfold,random_forest,0.1417817016889927,False,"['angle_median', 'speed_std', 'speed_median']","['angle_median', 'speed_std', 'angle_range']",0.6067007014160145,0.0
+80_20,group_kfold,extra_trees,0.1344776037336549,False,"['angle_median', 'path_per_valid_second', 'speed_std']","['angle_median', 'path_per_valid_second', 'speed_p90']",0.7236744005125779,0.0
+80_20,group_kfold,gradient_boosting,0.1385283595581967,False,"['angle_median', 'speed_std', 'speed_p90']","['speed_std', 'angle_median', 'speed_p90']",0.6538563299905866,0.0
+80_20,leave_one_participant_out,mean_baseline,0.2341999103541013,False,[],[],0.5652173913043478,0.43478260869565216
+80_20,leave_one_participant_out,median_baseline,0.217391304347826,False,[],[],1.0,0.0
+80_20,leave_one_participant_out,ridge,0.1417102422665289,False,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'wrist_y_std']",0.9534425901849304,0.043478260869565216
+80_20,leave_one_participant_out,elastic_net,0.1433672311245778,False,"['angle_median', 'speed_std', 'angle_iqr']","['angle_median', 'speed_std', 'wrist_y_std']",0.9471100029527099,0.043478260869565216
+80_20,leave_one_participant_out,svr,0.1384336688353158,False,"['angle_median', 'speed_median', 'path_per_valid_second']","['angle_median', 'speed_median', 'speed_p90']",0.6499337457766999,0.0
+80_20,leave_one_participant_out,knn,0.177536231884058,False,"['angle_median', 'angle_iqr', 'speed_median']","['angle_median', 'speed_std', 'angle_range']",0.3655791909913591,0.9130434782608695
+80_20,leave_one_participant_out,decision_tree,0.1597782839349555,False,"['angle_median', 'path_per_valid_second', 'wrist_radius_median']","['path_per_valid_second', 'angle_median', 'wrist_radius_median']",0.4965519339367999,0.6956521739130435
+80_20,leave_one_participant_out,random_forest,0.1425172101449275,False,"['angle_median', 'speed_std', 'angle_range']","['angle_median', 'speed_std', 'angle_range']",0.5626814302095932,0.2608695652173913
+80_20,leave_one_participant_out,extra_trees,0.135326789839994,True,"['angle_median', 'path_per_valid_second', 'speed_std']","['angle_median', 'path_per_valid_second', 'speed_p90']",0.714513416545504,0.0
+80_20,leave_one_participant_out,gradient_boosting,0.1385283595581967,False,"['angle_median', 'speed_std', 'speed_p90']","['speed_std', 'angle_median', 'speed_p90']",0.6538563299905866,0.0

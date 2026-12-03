@@ -1,5 +1,53 @@
 # Arm dystonia assessment from existing movement coordinates
 
+Teacher-requested expansion, 3 December 2026: **the real-data study is complete**.
+All 60 comparisons cover three participant holdouts (60:40, 70:30, 80:20), eight
+regressors plus two baselines, two training-only validation methods and separate
+SHAP/LIME analyses for every held-out arm. Tests: **31 passed, 3 skipped**; skips
+require the legacy dashboard artifacts. A separate artifact audit passed for
+all 60 comparisons and 2,120 repeated held-out predictions.
+
+Read the [verified results report](reports/teacher_study_results.txt),
+[comparison table](reports/teacher_study_comparison.csv),
+[comparison chart](reports/teacher_study_comparison.png) and
+[verification record](reports/teacher_study_verification.json).
+The primary 80:20 grouped-K-fold experiment selected Ridge using training-only
+CV (held-out MAE 0.1417). Extra Trees had the lowest observed test MAE, 0.1345;
+that test-based ranking is exploratory. Earlier metrics further below describe
+the separate historical three-model dashboard pipeline.
+
+For the teacher, use the [complete Markdown study report](reports/TEACHER_STUDY_REPORT.md).
+It includes every requested requirement, models and parameter settings, all 60
+comparisons, separate SHAP/LIME results, preprocessing, leakage safeguards and MVC feasibility.
+
+Read the [plain-text implementation and status report](reports/teacher_requirements_report.txt)
+for preprocessing, exact files, leakage safeguards, upper-limb scope and MVC feasibility.
+The selected task assesses proximal-arm movement using shoulder/elbow/wrist
+coordinates; it has no finger-level target or measured MVC reference.
+
+From this repository folder, in an activated Python environment:
+
+```bash
+python -m pip install -r requirements-study.txt
+python scripts/download_data.py
+python scripts/study_preflight.py --save
+python -m pytest -q
+python -m src.teacher_study --output results/teacher_study_run1
+```
+
+The completed run is in `results/teacher_study_run1`. Recheck it and regenerate
+the shareable report using:
+
+```bash
+uv run scripts/audit_teacher_study.py results/teacher_study_run1
+```
+
+The default study explains every held-out arm for every model and saves a
+`study_report.txt`, comparison tables, exact train/test tables, participant audits,
+model artifacts and separate SHAP/LIME directories. Use a new output directory for
+each run. `run_status.json` records completion or failure. These outputs are
+separate from the existing dashboard's results/models. Optional synthetic data is deferred.
+
 This project estimates a clinician's left and right proximal-arm dystonia amplitude scores during sitting at rest. It starts with the published MODYS-video coordinate CSVs. **No original video, camera, DeepLabCut installation, or pose extraction is required.**
 
 The working pipeline is:

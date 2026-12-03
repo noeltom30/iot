@@ -1,5 +1,28 @@
 # Repository review and React migration
 
+## Teacher-requested study expansion — 3 December 2026
+
+- [x] Inspect the assignment, code and published release for upper-limb scope.
+- [x] Implement 60:40, 70:30 and 80:20 participant holdouts with exact split exports.
+- [x] Implement eight score regressors plus mean/median baselines.
+- [x] Implement grouped K-fold and leave-one-participant-out training-only tuning.
+- [x] Add participant/recording/sample overlap checks and train-only preprocessing.
+- [x] Add separate SHAP/LIME analysis code for every model and selected-model reports.
+- [x] Document MVC feasibility, existing preprocessing, exact input files and limitations.
+- [x] Add a plain-text progress report and prerequisite inventory.
+- [x] Add numerical safeguard tests; check Python syntax and whitespace.
+- [x] Restore/checksum-verify dataset (94 sitting coordinate CSVs).
+- [x] Install dependencies and run numerical tests: 31 passed, 3 legacy-artifact skips.
+- [x] Execute all 60 model/split/validation comparisons and full held-out SHAP/LIME analyses.
+- [x] Review generated findings, audit 2,120 repeated held-out predictions, and finalize reports.
+- [ ] Optional: evaluate training-only synthetic augmentation after real-data experiments.
+
+Code, numerical tests, real-data execution and artifact verification are complete.
+Results: reports/teacher_study_results.txt. Scope/methods: reports/teacher_requirements_report.txt.
+The checklist below records historical work, not verification of this expansion.
+
+## Historical repository review and migration
+
 - [x] Inspect preprocessing, label matching, feature extraction, training, inference, evaluation, tests and reports.
 - [x] Check the assignment against the Zenodo dataset and reference paper.
 - [x] Identify three model families and distinguish saved report claims from reproduced results.

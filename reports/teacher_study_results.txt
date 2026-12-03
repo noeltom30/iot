@@ -1,0 +1,249 @@
+TEACHER STUDY — VERIFIED REAL-DATA RESULTS
+
+Run: /home/trex/Desktop/iot/iot/results/teacher_study_run1
+60 comparisons completed: 8 regressors + 2 baselines, 3 ratios, 2 validations.
+Independently checked 2120 held-out predictions and both explanations for each.
+Counts repeat the same arms across models and experiments; they are not independent participants.
+Maximum SHAP additivity error: 1.61e-15.
+
+ACTUAL PARTICIPANT/ARM SPLITS
+split  train_participants  test_participants  train_arms  test_arms
+60_40                  20                 14          74         46
+70_30                  23                 11          83         37
+80_20                  27                  7          97         23
+
+PRIMARY EXPERIMENT: 80:20 + GROUPED K-FOLD TUNING
+            model   cv_mae  selected_by_cv      mae     rmse        r2
+    mean_baseline 0.231361           False 0.234200 0.298444 -0.032711
+  median_baseline 0.216842           False 0.217391 0.321342 -0.197260
+            ridge 0.165537            True 0.141710 0.191705  0.573891
+      elastic_net 0.169872           False 0.143367 0.191960  0.572757
+              svr 0.173953           False 0.138434 0.179489  0.626467
+              knn 0.195263           False 0.177536 0.223201  0.422374
+    decision_tree 0.200257           False 0.142184 0.206740  0.504436
+    random_forest 0.174743           False 0.141782 0.166622  0.678102
+      extra_trees 0.167147           False 0.134478 0.173715  0.650112
+gradient_boosting 0.182705           False 0.138528 0.182678  0.613078
+
+MODELS SELECTED USING TRAINING-ONLY VALIDATION
+60_40 / group_kfold: extra_trees; test MAE 0.1814.
+  SHAP: angle_median, speed_std, path_per_valid_second.
+  LIME: angle_median, speed_std, path_per_valid_second.
+  LIME local mean R2 0.770; 0.0% of explanations below R2=0.5.
+60_40 / leave_one_participant_out: extra_trees; test MAE 0.1814.
+  SHAP: angle_median, speed_std, path_per_valid_second.
+  LIME: angle_median, speed_std, path_per_valid_second.
+  LIME local mean R2 0.770; 0.0% of explanations below R2=0.5.
+70_30 / group_kfold: extra_trees; test MAE 0.1603.
+  SHAP: angle_median, speed_std, path_per_valid_second.
+  LIME: angle_median, speed_std, path_per_valid_second.
+  LIME local mean R2 0.718; 0.0% of explanations below R2=0.5.
+70_30 / leave_one_participant_out: extra_trees; test MAE 0.1603.
+  SHAP: angle_median, speed_std, path_per_valid_second.
+  LIME: angle_median, speed_std, path_per_valid_second.
+  LIME local mean R2 0.718; 0.0% of explanations below R2=0.5.
+80_20 / group_kfold: ridge; test MAE 0.1417.
+  SHAP: angle_median, speed_std, angle_iqr.
+  LIME: angle_median, speed_std, wrist_y_std.
+  LIME local mean R2 0.953; 4.3% of explanations below R2=0.5.
+80_20 / leave_one_participant_out: extra_trees; test MAE 0.1353.
+  SHAP: angle_median, path_per_valid_second, speed_std.
+  LIME: angle_median, path_per_valid_second, speed_p90.
+  LIME local mean R2 0.715; 0.0% of explanations below R2=0.5.
+
+SEPARATE FINDINGS FOR EVERY MODEL (top three nonzero features)
+60_40 / group_kfold / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.565.
+60_40 / group_kfold / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+60_40 / group_kfold / ridge: SHAP ['angle_median', 'angle_iqr', 'wrist_y_std']; LIME ['angle_median', 'speed_std', 'angle_iqr']; LIME local mean R2 0.952.
+60_40 / group_kfold / elastic_net: SHAP ['angle_median', 'speed_std', 'speed_p90']; LIME ['angle_median', 'speed_std', 'speed_p90']; LIME local mean R2 0.966.
+60_40 / group_kfold / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'path_per_valid_second']; LIME local mean R2 0.667.
+60_40 / group_kfold / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'wrist_y_std', 'wrist_radius_p90']; LIME local mean R2 0.398.
+60_40 / group_kfold / decision_tree: SHAP ['angle_median', 'speed_std', 'wrist_y_std']; LIME ['angle_median', 'speed_std', 'angle_std']; LIME local mean R2 0.422.
+60_40 / group_kfold / random_forest: SHAP ['angle_median', 'speed_std', 'wrist_radius_p90']; LIME ['angle_median', 'speed_std', 'speed_p90']; LIME local mean R2 0.677.
+60_40 / group_kfold / extra_trees: SHAP ['angle_median', 'speed_std', 'path_per_valid_second']; LIME ['angle_median', 'speed_std', 'path_per_valid_second']; LIME local mean R2 0.770.
+60_40 / group_kfold / gradient_boosting: SHAP ['angle_median', 'speed_median', 'wrist_radius_p90']; LIME ['angle_median', 'speed_std', 'speed_median']; LIME local mean R2 0.694.
+60_40 / leave_one_participant_out / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.565.
+60_40 / leave_one_participant_out / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+60_40 / leave_one_participant_out / ridge: SHAP ['angle_median', 'angle_iqr', 'wrist_y_std']; LIME ['angle_median', 'speed_std', 'angle_iqr']; LIME local mean R2 0.952.
+60_40 / leave_one_participant_out / elastic_net: SHAP ['angle_median', 'speed_std', 'speed_p90']; LIME ['angle_median', 'speed_std', 'speed_p90']; LIME local mean R2 0.966.
+60_40 / leave_one_participant_out / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'path_per_valid_second']; LIME local mean R2 0.667.
+60_40 / leave_one_participant_out / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'wrist_y_std', 'wrist_radius_p90']; LIME local mean R2 0.398.
+60_40 / leave_one_participant_out / decision_tree: SHAP ['angle_median', 'speed_std', 'wrist_y_std']; LIME ['angle_median', 'speed_std', 'angle_std']; LIME local mean R2 0.422.
+60_40 / leave_one_participant_out / random_forest: SHAP ['angle_median', 'speed_std', 'angle_range']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.699.
+60_40 / leave_one_participant_out / extra_trees: SHAP ['angle_median', 'speed_std', 'path_per_valid_second']; LIME ['angle_median', 'speed_std', 'path_per_valid_second']; LIME local mean R2 0.770.
+60_40 / leave_one_participant_out / gradient_boosting: SHAP ['angle_median', 'angle_iqr', 'wrist_radius_median']; LIME ['angle_median', 'speed_std', 'wrist_radius_p90']; LIME local mean R2 0.582.
+70_30 / group_kfold / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.649.
+70_30 / group_kfold / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+70_30 / group_kfold / ridge: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'angle_iqr']; LIME local mean R2 0.966.
+70_30 / group_kfold / elastic_net: SHAP ['angle_median', 'speed_std', 'speed_p90']; LIME ['angle_median', 'speed_std', 'speed_p90']; LIME local mean R2 0.970.
+70_30 / group_kfold / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'path_per_valid_second']; LIME local mean R2 0.513.
+70_30 / group_kfold / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_std']; LIME local mean R2 0.258.
+70_30 / group_kfold / decision_tree: SHAP ['angle_median', 'speed_std', 'angle_range']; LIME ['speed_std', 'angle_median', 'wrist_x_std']; LIME local mean R2 0.508.
+70_30 / group_kfold / random_forest: SHAP ['angle_median', 'speed_std', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.537.
+70_30 / group_kfold / extra_trees: SHAP ['angle_median', 'speed_std', 'path_per_valid_second']; LIME ['angle_median', 'speed_std', 'path_per_valid_second']; LIME local mean R2 0.718.
+70_30 / group_kfold / gradient_boosting: SHAP ['angle_median', 'speed_std', 'speed_median']; LIME ['speed_std', 'angle_median', 'speed_median']; LIME local mean R2 0.723.
+70_30 / leave_one_participant_out / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.649.
+70_30 / leave_one_participant_out / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+70_30 / leave_one_participant_out / ridge: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'angle_iqr']; LIME local mean R2 0.966.
+70_30 / leave_one_participant_out / elastic_net: SHAP ['angle_median', 'speed_std', 'path_per_valid_second']; LIME ['angle_median', 'speed_std', 'path_per_valid_second']; LIME local mean R2 0.979.
+70_30 / leave_one_participant_out / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'path_per_valid_second']; LIME local mean R2 0.513.
+70_30 / leave_one_participant_out / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_std']; LIME local mean R2 0.258.
+70_30 / leave_one_participant_out / decision_tree: SHAP ['angle_median', 'speed_std', 'angle_range']; LIME ['speed_std', 'angle_median', 'wrist_x_std']; LIME local mean R2 0.508.
+70_30 / leave_one_participant_out / random_forest: SHAP ['angle_median', 'speed_std', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.537.
+70_30 / leave_one_participant_out / extra_trees: SHAP ['angle_median', 'speed_std', 'path_per_valid_second']; LIME ['angle_median', 'speed_std', 'path_per_valid_second']; LIME local mean R2 0.718.
+70_30 / leave_one_participant_out / gradient_boosting: SHAP ['angle_median', 'speed_std', 'speed_median']; LIME ['speed_std', 'angle_median', 'speed_median']; LIME local mean R2 0.723.
+80_20 / group_kfold / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.565.
+80_20 / group_kfold / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+80_20 / group_kfold / ridge: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'wrist_y_std']; LIME local mean R2 0.953.
+80_20 / group_kfold / elastic_net: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'wrist_y_std']; LIME local mean R2 0.947.
+80_20 / group_kfold / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'speed_p90']; LIME local mean R2 0.650.
+80_20 / group_kfold / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.366.
+80_20 / group_kfold / decision_tree: SHAP ['angle_median', 'path_per_valid_second', 'angle_iqr']; LIME ['angle_median', 'path_per_valid_second', 'angle_iqr']; LIME local mean R2 0.380.
+80_20 / group_kfold / random_forest: SHAP ['angle_median', 'speed_std', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.607.
+80_20 / group_kfold / extra_trees: SHAP ['angle_median', 'path_per_valid_second', 'speed_std']; LIME ['angle_median', 'path_per_valid_second', 'speed_p90']; LIME local mean R2 0.724.
+80_20 / group_kfold / gradient_boosting: SHAP ['angle_median', 'speed_std', 'speed_p90']; LIME ['speed_std', 'angle_median', 'speed_p90']; LIME local mean R2 0.654.
+80_20 / leave_one_participant_out / mean_baseline: SHAP []; LIME []; LIME local mean R2 0.565.
+80_20 / leave_one_participant_out / median_baseline: SHAP []; LIME []; LIME local mean R2 1.000.
+80_20 / leave_one_participant_out / ridge: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'wrist_y_std']; LIME local mean R2 0.953.
+80_20 / leave_one_participant_out / elastic_net: SHAP ['angle_median', 'speed_std', 'angle_iqr']; LIME ['angle_median', 'speed_std', 'wrist_y_std']; LIME local mean R2 0.947.
+80_20 / leave_one_participant_out / svr: SHAP ['angle_median', 'speed_median', 'path_per_valid_second']; LIME ['angle_median', 'speed_median', 'speed_p90']; LIME local mean R2 0.650.
+80_20 / leave_one_participant_out / knn: SHAP ['angle_median', 'angle_iqr', 'speed_median']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.366.
+80_20 / leave_one_participant_out / decision_tree: SHAP ['angle_median', 'path_per_valid_second', 'wrist_radius_median']; LIME ['path_per_valid_second', 'angle_median', 'wrist_radius_median']; LIME local mean R2 0.497.
+80_20 / leave_one_participant_out / random_forest: SHAP ['angle_median', 'speed_std', 'angle_range']; LIME ['angle_median', 'speed_std', 'angle_range']; LIME local mean R2 0.563.
+80_20 / leave_one_participant_out / extra_trees: SHAP ['angle_median', 'path_per_valid_second', 'speed_std']; LIME ['angle_median', 'path_per_valid_second', 'speed_p90']; LIME local mean R2 0.715.
+80_20 / leave_one_participant_out / gradient_boosting: SHAP ['angle_median', 'speed_std', 'speed_p90']; LIME ['speed_std', 'angle_median', 'speed_p90']; LIME local mean R2 0.654.
+
+INTERPRETATION LIMITS
+Baseline models are constant: zero effects mean no input feature contributes; arbitrary
+ordering of zero SHAP weights is not a feature ranking. R2 for a constant local
+response can be unstable numerically and is not meaningful baseline fidelity.
+Some LIME local fits are weak: consult the fidelity CSV, not just the feature order.
+SHAP additivity verifies numerical reconstruction, not attribution stability or causality.
+Test leaders identified after viewing errors are exploratory and subject to selection bias.
+Repeated ratios/methods share participants. No external or clinical validation was done.
+Raw per-arm predictions, per-model analyses and exploratory test-leader reports are
+in the run directory. Full executed-study details follow.
+
+UPPER-LIMB ML STUDY — GENERATED RESULTS
+
+Scope: sitting-at-rest shoulder/elbow/wrist features; rater 1 by default.
+Target: proximal arm dystonia amplitude / 4 (0–1); not total DIS, hand function, or MVC.
+Input file and hashes: provenance.json. Eligible rows: evaluation_cohort.csv.
+Eligible samples: 120; participants: 34.
+
+PREPROCESSING
+Dataset authors already extracted 2D pose coordinates from video using DeepLabCut.
+Local processing uses the recorded thresholds in run_config.json: likelihood masking,
+bounded internal interpolation, segment smoothing, shoulder-relative coordinates and
+bilateral shoulder-width normalization. It extracts 12 elbow/wrist summary features.
+Missing/999 targets and arms failing quality/geometry gates are excluded.
+Participant IDs, recording IDs, clinical labels and tracking fields are excluded from X.
+Per-recording geometry/cleaning is deterministic and uses no other participants.
+Median feature imputation and scaling are fitted inside each training fold's pipeline.
+
+EXPERIMENT DESIGN
+60:40, 70:30, 80:20 are requested participant fractions; actual row ratios are recorded.
+Both arms and every visit of each participant stay together. Exact/duplicate recording
+identities are checked. Upstream pose-model training may still include study videos.
+Within EACH outer training partition: grouped K-fold AND leave-one-participant-out
+validation tune each model and select its best settings using mean fold MAE.
+Hyperparameter/model selection never uses that partition's test labels.
+Each method selects a predictive model before the outer test is evaluated.
+Eight predictive algorithms plus mean/median baselines are compared on common splits.
+All predictions are clipped to 0–1, including during tuning and explanations.
+CV selection scores are reused for tuning/model selection and are optimistic; use
+the outer held-out results to assess each preselected model's performance.
+The three ratio experiments reuse participants and are not independent replications.
+Do not choose a ratio or model using its test score and call it independently confirmed.
+
+RESULTS (MAE/RMSE: lower is better; R2 can be negative; no classification accuracy)
+split | validation | model | inner CV MAE | test MAE | test RMSE | test R2
+60_40 | group_kfold | mean_baseline | 0.2157 | 0.2450 | 0.3072 | -0.0295
+60_40 | group_kfold | median_baseline | 0.2031 | 0.2391 | 0.3255 | -0.1559
+60_40 | group_kfold | ridge | 0.1650 | 0.2011 | 0.2519 | 0.3080
+60_40 | group_kfold | elastic_net | 0.1633 | 0.1923 | 0.2409 | 0.3668
+60_40 | group_kfold | svr | 0.1498 | 0.1953 | 0.2451 | 0.3446
+60_40 | group_kfold | knn | 0.1697 | 0.1902 | 0.2398 | 0.3726
+60_40 | group_kfold | decision_tree | 0.1808 | 0.2018 | 0.2423 | 0.3595
+60_40 | group_kfold | random_forest | 0.1564 | 0.1752 | 0.2209 | 0.4675
+60_40 | group_kfold | extra_trees | 0.1471 | 0.1814 | 0.2231 | 0.4571
+60_40 | group_kfold | gradient_boosting | 0.1684 | 0.1755 | 0.2311 | 0.4176
+60_40 | leave_one_participant_out | mean_baseline | 0.2248 | 0.2450 | 0.3072 | -0.0295
+60_40 | leave_one_participant_out | median_baseline | 0.2104 | 0.2391 | 0.3255 | -0.1559
+60_40 | leave_one_participant_out | ridge | 0.1604 | 0.2011 | 0.2519 | 0.3080
+60_40 | leave_one_participant_out | elastic_net | 0.1613 | 0.1923 | 0.2409 | 0.3668
+60_40 | leave_one_participant_out | svr | 0.1477 | 0.1953 | 0.2451 | 0.3446
+60_40 | leave_one_participant_out | knn | 0.1792 | 0.1902 | 0.2398 | 0.3726
+60_40 | leave_one_participant_out | decision_tree | 0.1596 | 0.2018 | 0.2423 | 0.3595
+60_40 | leave_one_participant_out | random_forest | 0.1563 | 0.1725 | 0.2125 | 0.5076
+60_40 | leave_one_participant_out | extra_trees | 0.1465 | 0.1814 | 0.2231 | 0.4571
+60_40 | leave_one_participant_out | gradient_boosting | 0.1752 | 0.2196 | 0.2762 | 0.1679
+70_30 | group_kfold | mean_baseline | 0.2216 | 0.2592 | 0.3204 | -0.0010
+70_30 | group_kfold | median_baseline | 0.2049 | 0.2432 | 0.3339 | -0.0873
+70_30 | group_kfold | ridge | 0.1613 | 0.1588 | 0.2164 | 0.5432
+70_30 | group_kfold | elastic_net | 0.1674 | 0.1593 | 0.2160 | 0.5450
+70_30 | group_kfold | svr | 0.1599 | 0.1763 | 0.2355 | 0.4593
+70_30 | group_kfold | knn | 0.1900 | 0.1779 | 0.2329 | 0.4710
+70_30 | group_kfold | decision_tree | 0.1887 | 0.1456 | 0.2116 | 0.5635
+70_30 | group_kfold | random_forest | 0.1647 | 0.1631 | 0.2163 | 0.5436
+70_30 | group_kfold | extra_trees | 0.1564 | 0.1603 | 0.2163 | 0.5437
+70_30 | group_kfold | gradient_boosting | 0.1835 | 0.1491 | 0.2132 | 0.5569
+70_30 | leave_one_participant_out | mean_baseline | 0.2201 | 0.2592 | 0.3204 | -0.0010
+70_30 | leave_one_participant_out | median_baseline | 0.2065 | 0.2432 | 0.3339 | -0.0873
+70_30 | leave_one_participant_out | ridge | 0.1626 | 0.1588 | 0.2164 | 0.5432
+70_30 | leave_one_participant_out | elastic_net | 0.1624 | 0.1626 | 0.2209 | 0.5241
+70_30 | leave_one_participant_out | svr | 0.1494 | 0.1763 | 0.2355 | 0.4593
+70_30 | leave_one_participant_out | knn | 0.1727 | 0.1779 | 0.2329 | 0.4710
+70_30 | leave_one_participant_out | decision_tree | 0.1759 | 0.1456 | 0.2116 | 0.5635
+70_30 | leave_one_participant_out | random_forest | 0.1557 | 0.1631 | 0.2163 | 0.5436
+70_30 | leave_one_participant_out | extra_trees | 0.1462 | 0.1603 | 0.2163 | 0.5437
+70_30 | leave_one_participant_out | gradient_boosting | 0.1807 | 0.1491 | 0.2132 | 0.5569
+80_20 | group_kfold | mean_baseline | 0.2314 | 0.2342 | 0.2984 | -0.0327
+80_20 | group_kfold | median_baseline | 0.2168 | 0.2174 | 0.3213 | -0.1973
+80_20 | group_kfold | ridge | 0.1655 | 0.1417 | 0.1917 | 0.5739
+80_20 | group_kfold | elastic_net | 0.1699 | 0.1434 | 0.1920 | 0.5728
+80_20 | group_kfold | svr | 0.1740 | 0.1384 | 0.1795 | 0.6265
+80_20 | group_kfold | knn | 0.1953 | 0.1775 | 0.2232 | 0.4224
+80_20 | group_kfold | decision_tree | 0.2003 | 0.1422 | 0.2067 | 0.5044
+80_20 | group_kfold | random_forest | 0.1747 | 0.1418 | 0.1666 | 0.6781
+80_20 | group_kfold | extra_trees | 0.1671 | 0.1345 | 0.1737 | 0.6501
+80_20 | group_kfold | gradient_boosting | 0.1827 | 0.1385 | 0.1827 | 0.6131
+80_20 | leave_one_participant_out | mean_baseline | 0.2296 | 0.2342 | 0.2984 | -0.0327
+80_20 | leave_one_participant_out | median_baseline | 0.2168 | 0.2174 | 0.3213 | -0.1973
+80_20 | leave_one_participant_out | ridge | 0.1618 | 0.1417 | 0.1917 | 0.5739
+80_20 | leave_one_participant_out | elastic_net | 0.1654 | 0.1434 | 0.1920 | 0.5728
+80_20 | leave_one_participant_out | svr | 0.1643 | 0.1384 | 0.1795 | 0.6265
+80_20 | leave_one_participant_out | knn | 0.1947 | 0.1775 | 0.2232 | 0.4224
+80_20 | leave_one_participant_out | decision_tree | 0.1899 | 0.1598 | 0.1964 | 0.5528
+80_20 | leave_one_participant_out | random_forest | 0.1646 | 0.1425 | 0.1799 | 0.6248
+80_20 | leave_one_participant_out | extra_trees | 0.1557 | 0.1353 | 0.1760 | 0.6410
+80_20 | leave_one_participant_out | gradient_boosting | 0.1705 | 0.1385 | 0.1827 | 0.6131
+
+PRESELECTED MODELS (lowest inner CV MAE among the eight regressors)
+60_40 / group_kfold: extra_trees (CV MAE 0.1471, held-out MAE 0.1814).
+60_40 / leave_one_participant_out: extra_trees (CV MAE 0.1465, held-out MAE 0.1814).
+70_30 / group_kfold: extra_trees (CV MAE 0.1564, held-out MAE 0.1603).
+70_30 / leave_one_participant_out: extra_trees (CV MAE 0.1462, held-out MAE 0.1603).
+80_20 / group_kfold: ridge (CV MAE 0.1655, held-out MAE 0.1417).
+80_20 / leave_one_participant_out: extra_trees (CV MAE 0.1557, held-out MAE 0.1353).
+
+EXPLAINABILITY
+Per-model SHAP and LIME analyses are in each split/validation/explanations folder.
+Each model has separate SHAP contributions, global mean absolute SHAP, LIME
+local coefficients, aggregate weights, local surrogate fidelity, plots and metadata.
+Selected-model details are in best_model_analysis.txt for each split/method.
+highest_test_performance_analysis.txt separately describes the observed test
+leader within each split/method. This is exploratory, not independent confirmation.
+Explanations describe model associations, not clinical causes. They are post hoc
+analyses of held-out predictions and must not drive retuning against those tests.
+
+MVC AND SYNTHETIC DATA
+MVC feasibility and source references: reports/teacher_requirements_report.txt.
+No MVC or synthetic observations were invented. Optional synthetic augmentation
+is deferred; any future generator must be fit within training folds only.
+
+LIMITATIONS
+Small single-source cohort; no external validation or clinical validation.
+No finger-level coordinates or hand-specific clinical target in this selected task.
+Model ranking may be unstable; no statistically established universal winner.
+

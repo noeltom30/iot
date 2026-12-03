@@ -1,0 +1,159 @@
+{
+  "status": "passed",
+  "study": "/home/trex/Desktop/iot/iot/results/teacher_study_run1",
+  "verified_utc": "2026-12-03T13:50:38.834107+00:00",
+  "comparisons": 60,
+  "held_out_predictions_checked": 2120,
+  "max_shap_additivity_error": 1.609823385706477e-15,
+  "checks": [
+    "participant/recording/sample separation",
+    "training-only inner validation",
+    "training-only model selection",
+    "saved model reproduces predictions",
+    "training-only imputer statistics",
+    "training-only explanation background",
+    "full held-out explanation coverage",
+    "SHAP additivity",
+    "metric recomputation",
+    "source hashes match executed provenance"
+  ],
+  "splits": [
+    {
+      "split": "60_40",
+      "train_participants": 20,
+      "test_participants": 14,
+      "train_arms": 74,
+      "test_arms": 46
+    },
+    {
+      "split": "70_30",
+      "train_participants": 23,
+      "test_participants": 11,
+      "train_arms": 83,
+      "test_arms": 37
+    },
+    {
+      "split": "80_20",
+      "train_participants": 27,
+      "test_participants": 7,
+      "train_arms": 97,
+      "test_arms": 23
+    }
+  ],
+  "selected_models": [
+    {
+      "split": "60_40",
+      "validation": "group_kfold",
+      "model": "extra_trees",
+      "test_mae": 0.1813999691492061,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_mean_local_r2": 0.7699619983675601,
+      "lime_fraction_local_r2_below_05": 0.0
+    },
+    {
+      "split": "60_40",
+      "validation": "leave_one_participant_out",
+      "model": "extra_trees",
+      "test_mae": 0.1813999691492061,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_mean_local_r2": 0.7699619983675601,
+      "lime_fraction_local_r2_below_05": 0.0
+    },
+    {
+      "split": "70_30",
+      "validation": "group_kfold",
+      "model": "extra_trees",
+      "test_mae": 0.160261811475975,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_mean_local_r2": 0.7183508783289372,
+      "lime_fraction_local_r2_below_05": 0.0
+    },
+    {
+      "split": "70_30",
+      "validation": "leave_one_participant_out",
+      "model": "extra_trees",
+      "test_mae": 0.160261811475975,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "speed_std",
+        "path_per_valid_second"
+      ],
+      "lime_mean_local_r2": 0.7183508783289372,
+      "lime_fraction_local_r2_below_05": 0.0
+    },
+    {
+      "split": "80_20",
+      "validation": "group_kfold",
+      "model": "ridge",
+      "test_mae": 0.1417102422665289,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "speed_std",
+        "angle_iqr"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "speed_std",
+        "wrist_y_std"
+      ],
+      "lime_mean_local_r2": 0.9534425901849304,
+      "lime_fraction_local_r2_below_05": 0.043478260869565216
+    },
+    {
+      "split": "80_20",
+      "validation": "leave_one_participant_out",
+      "model": "extra_trees",
+      "test_mae": 0.135326789839994,
+      "selected_by_cv": true,
+      "shap_top3": [
+        "angle_median",
+        "path_per_valid_second",
+        "speed_std"
+      ],
+      "lime_top3": [
+        "angle_median",
+        "path_per_valid_second",
+        "speed_p90"
+      ],
+      "lime_mean_local_r2": 0.714513416545504,
+      "lime_fraction_local_r2_below_05": 0.0
+    }
+  ]
+}

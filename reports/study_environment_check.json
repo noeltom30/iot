@@ -1,0 +1,26 @@
+{
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "executable": "/home/trex/Desktop/iot/iot/.venv/bin/python",
+  "packages_found": {
+    "numpy": true,
+    "pandas": true,
+    "scipy": true,
+    "sklearn": true,
+    "openpyxl": true,
+    "matplotlib": true,
+    "yaml": true,
+    "joblib": true,
+    "shap": true,
+    "lime": true,
+    "pytest": true
+  },
+  "published_files": {
+    "data_stickfigure_coordinates_sitting.zip": "verified",
+    "data_clinical_scoring.xlsx": "verified",
+    "README_data_clinical_scoring.xlsx": "verified",
+    "README.txt": "verified"
+  },
+  "extracted_coordinate_csv_count": 94,
+  "ready": true,
+  "note": "Package discovery does not prove version/ABI compatibility. Run pytest after installation."
+}

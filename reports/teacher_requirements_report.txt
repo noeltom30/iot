@@ -1,0 +1,292 @@
+TEACHER REQUIREMENTS — IMPLEMENTATION AND RESEARCH STATUS
+Prepared: 3 December 2026
+
+CURRENT STATUS
+The expanded real-data study is COMPLETE. All 60 comparisons ran successfully:
+three participant splits x two validation methods x eight regressors plus two
+baselines. SHAP and LIME cover every held-out arm for every fitted study model.
+The user restored the dataset and installed dependencies using uv.
+
+Verification: 31 tests passed, 3 skipped. Skips require legacy dashboard model
+artifacts; the new study tests passed. An additional artifact audit checked all
+60 model outputs, 2,120 repeated held-out predictions and full SHAP/LIME coverage.
+Maximum SHAP additivity error: 1.61e-15. These repeated predictions come from
+120 eligible arm samples and 34 participants, not 2,120 independent participants.
+
+Primary report: reports/teacher_study_results.txt
+Comparisons: reports/teacher_study_comparison.csv
+Chart: reports/teacher_study_comparison.png
+Artifact verification: reports/teacher_study_verification.json
+Scope/workbook inspection: reports/teacher_study_scope_evidence.json
+Full reproducible run: results/teacher_study_run1/
+
+The primary 80:20 grouped-K-fold experiment selected Ridge using training-only
+CV; held-out MAE=0.1417, RMSE=0.1917 and R2=0.5739 (23 arms, 7 participants).
+Extra Trees had the lowest observed test MAE in that experiment (0.1345), but
+that observation is exploratory and does not replace the preselected model.
+For Ridge, SHAP ranked median projected elbow angle, wrist speed variability
+and elbow-angle IQR highest; LIME ranked median elbow angle, speed variability
+and vertical wrist-position variability highest. See the complete report for
+all models, both validation methods, all splits and local-fidelity limitations.
+
+1. UPPER-LIMB SCOPE — CHECKED AGAINST THE ASSIGNMENT AND PUBLISHED RELEASE
+The supplied Alekya_student4_DetailsWithDataset.docx explicitly identifies
+shoulder -> elbow -> wrist as the upper-limb project scope. It also specifies
+participant-level separation and score prediction rather than CP/control diagnosis.
+
+This study retains that scope:
+  - Sitting-at-rest coordinate recordings only.
+  - Right shoulder1/elbow1/wrist1 and left shoulder2/elbow2/wrist2.
+  - Each landmark supplies x, y and tracking likelihood.
+  - Bilateral shoulders additionally provide the image-scale reference.
+  - No hip, knee, ankle, trunk or lower-limb feature enters the ML input.
+  - One arm per sample; all arms/visits of a participant remain together.
+
+The chosen clinical targets are D_RAP_R_tA and D_LAP_R_tA, divided by 4,
+using the configured rater (default 1). These are proximal-arm dystonia amplitude
+items at rest. They do not represent total DIS or independently labeled hand
+function. There are no finger landmarks in the project input specification.
+Wrist movement should be described as wrist/upper-limb movement, not finger
+function or a validated hand-severity score. A hand-specific extension requires
+appropriate landmarks and corresponding clinical ground truth.
+
+Published dataset description: https://zenodo.org/records/5638470
+The release describes 2D coordinates and DIS ratings from 34 participants;
+the restored data yielded 120 eligible arms from 65 recordings and all 34 participants.
+There are 59 left and 61 right arms. Of 132 possible arm labels from 66 rater-1
+recordings, one label is missing and 11 labeled arms fail tracking-quality rules.
+Label counts: 0=13, 0.25=5, 0.5=51, 0.75=29, 1=22.
+
+2. WHAT WAS ALREADY PROCESSED, AND WHAT OUR CODE DOES
+Already performed upstream by the dataset researchers:
+  Video acquisition and DeepLabCut extraction of 2D landmark coordinates.
+  All 94 restored CSV filenames end in filtered.csv, indicating supplied filtered
+  pose-estimation outputs. The exact upstream filter parameters are not documented
+  in the supplied README/workbook. Our cleaning is an additional processing stage,
+  not the first processing of untouched video or coordinates.
+  Clinical scoring by experts. The coordinate CSVs are not raw sensor/video data.
+  Their provided stick-figure visualizations use a likelihood threshold >0.8;
+  this does not mean every coordinate CSV is already cleaned for our analysis.
+
+Existing local processing, reused by the expanded study:
+  a. Load three-row DeepLabCut CSV headers and preserve missing frame rows.
+  b. Match recording ID, participant, timepoint, rater and arm to workbook labels.
+  c. Reject ambiguous/duplicate clinical joins and inconsistent normalized scores.
+  d. Exclude missing or 999 labels; never replace them with zero.
+  e. Require tracking likelihood strictly >0.8, with values <=1.
+  f. Interpolate only short internal gaps, at most five frames.
+  g. Smooth valid segments using the configured 7-frame, order-2 filter.
+  h. Express wrist coordinates relative to the shoulder and normalize distances
+     using median confident bilateral shoulder width (minimum scale 5 pixels).
+  i. Require at least 60% original coverage, two seconds of valid frames,
+     at least 20 valid adjacent speed pairs, and nondegenerate arm geometry.
+  j. Extract twelve elbow-posture and wrist-position/speed features.
+
+Thresholds are configuration settings, not clinically validated cutoffs.
+FPS is 25. Coordinate cleaning uses only the current recording. It does not learn
+statistics across participants. Missing-feature imputation and feature scaling
+are different: those are learned within each training-fold pipeline only.
+
+The 12 model features:
+  angle_median, angle_std, angle_iqr, angle_range,
+  wrist_x_std, wrist_y_std, wrist_radius_median, wrist_radius_p90,
+  speed_median, speed_p90, speed_std, path_per_valid_second.
+
+3. EXACT INPUT FILES AND TRAIN/TEST TABLE
+Coordinate archive:
+  data/raw/data_stickfigure_coordinates_sitting.zip
+Extracted recordings:
+  data/raw/data_stickfigure_coordinates_sitting/*.csv
+Clinical workbook:
+  data/raw/data_clinical_scoring.xlsx
+Clinical field documentation:
+  data/raw/README_data_clinical_scoring.xlsx
+
+The study rebuilds features using src.features.build_features; it does not trust
+an arbitrary preprocessed CSV. That function saves data/processed/features.csv.
+Only eligible rows of that same in-memory table enter the splits.
+The exact eligible table is copied to <output>/evaluation_cohort.csv.
+Each ratio saves train.csv, test.csv, participant assignments and actual fractions.
+provenance.json saves the feature-table, workbook, coordinate and code SHA-256s.
+preprocessing_audit.json saves matching and quality-exclusion counts.
+
+4. THREE SPLIT EXPERIMENTS — COMPLETED AND AUDITED
+60% training / 40% testing participants.
+70% training / 30% testing participants.
+80% training / 20% testing participants.
+Seed: config training.seed, default 42. GroupShuffleSplit keeps participants intact.
+Small-cohort rounding and unequal participant recordings mean actual participant
+and row fractions differ from the nominal percentages. Both are reported.
+Shared participants across ratio experiments mean these are not independent tests.
+
+5. AT LEAST EIGHT SUITABLE PREDICTIVE MODELS — IMPLEMENTED
+Ridge, Elastic Net, RBF support vector regression, K-nearest-neighbor regression,
+Decision Tree, Random Forest, Extra Trees, Gradient Boosting.
+Training-mean and training-median baselines are additional comparisons, not
+counted toward the eight predictive algorithms. This is regression on a 0-1
+clinical target, not an invented healthy-versus-CP classification task.
+Models are compared using MAE, RMSE, R2 when defined, participant-balanced MAE
+and left/right-specific errors. Lower MAE/RMSE is better; R2 may be negative.
+Classification accuracy is not reported as a regression performance percentage.
+
+6. TWO VALIDATIONS — IMPLEMENTED
+For EACH ratio's training participants:
+  A. Participant-grouped K-fold validation (default five folds).
+  B. Leave-one-participant-out validation.
+Each method tunes each model using training-only validation folds, refits its
+chosen settings on the outer training data, then evaluates the held-out test.
+Folds and parameter-search results are saved. They can be inspected separately.
+The same outer test participants are used for both methods within a ratio.
+No test label affects tuning, preprocessing fitting, or preselected model choice.
+Inner validation scores are reused for tuning/selection and may be optimistic;
+the outer held-out score assesses the resulting selection procedure.
+
+7. LEAKAGE PREVENTION — IMPLEMENTED AND VERIFIED
+  - All arms, visits and recordings from one participant stay in one partition.
+  - Explicit overlap checks cover participants, recordings, samples and file paths.
+  - Conflicting recording ownership and duplicate sample IDs fail explicitly.
+  - Coordinate-content hashes detect identical recordings assigned to different
+    participants. This does not detect every near-duplicate or upstream pose bias.
+  - Only the twelve named arm features enter X. IDs, targets, rater and tracking
+    metadata cannot become predictors through an accidental numeric-column filter.
+  - Median imputation and scaling are fitted inside each CV training pipeline.
+  - SHAP background and LIME training distributions come from training rows only.
+  - Synthetic samples are not mixed into test data.
+  - Existing dashboard models/results are separate from the expanded study output.
+
+This evaluates score regression from published coordinates. Dataset researchers
+refined their pose estimator using study videos; participant-held-out regression
+does not independently establish pose-estimator performance on unseen cameras.
+
+8. SHAP AND LIME FOR EVERY MODEL — COMPLETED AND AUDITED
+Both methods explain the same clipped 0-1 prediction function used in evaluation.
+They operate in original feature units after training-only imputation.
+
+SHAP:
+  Model-agnostic Kernel SHAP for every model, including baselines.
+  Training-only reference sample (up to 20 rows); seed and reference IDs saved.
+  Separate per-sample signed contributions and global mean absolute SHAP rankings.
+  Check that base value + contributions reconstructs the pipeline prediction.
+  Save CSVs, importance chart, settings and explained sample IDs.
+  Reference: https://shap.readthedocs.io/en/latest/generated/shap.KernelExplainer.html
+
+LIME:
+  Tabular regression explanations based on training feature statistics only.
+  Separate local feature weights, aggregate absolute weights and importance chart.
+  Save local surrogate R2 and prediction agreement so unreliable local fits are visible.
+  Save HTML explanations for the first three explained examples of each model.
+  Reference: https://lime-ml.readthedocs.io/en/latest/lime.html
+
+The completed full run explains every held-out arm for each split/method/model. A CLI limit
+can request a clearly labeled reproducible subset for a shorter exploratory run.
+Correlated features can share attribution; synthetic perturbations may violate
+real arm-motion relationships. Explanations are associations, not clinical causes.
+LIME aggregate weights are summaries of local explanations, not SHAP equivalents.
+
+9. HIGHEST-PERFORMANCE MODEL — COMPLETED
+For every split/method, best_model_analysis.txt describes the predictive model
+selected using the lowest training-only CV MAE, its test errors and separate
+SHAP/LIME findings. Baselines remain visible for comparison.
+highest_test_performance_analysis.txt additionally describes the observed test
+leader, explicitly labeled exploratory because it was identified using test errors.
+The prespecified primary experiment is 80:20 with grouped K-fold tuning.
+Do not pick whichever ratio/method has the lowest test error and claim an
+independently validated universal winner. Computed rankings are exported separately
+for each model; constant baselines have no nonzero feature effects. Arbitrary zero-
+importance ordering in raw baseline exports must not be interpreted as a ranking.
+
+10. MVC PERCENTAGE — FEASIBILITY CHECK COMPLETED WITH LOCAL FILE INSPECTION
+Assumption: MVC means maximal voluntary contraction.
+The published release supplies pose coordinates and DIS scores; it does not
+document task EMG/force recordings with matching maximal-contraction references.
+These coordinates and dystonia ratings alone do not establish a measured %MVC.
+The restored clinical workbook has 64 columns and no fields matching EMG, MVC,
+force, torque or grip. Coordinate headers contain no finger landmarks. See
+reports/teacher_study_scope_evidence.json for the inspected columns and landmarks.
+
+For an EMG-based analysis, the conceptual normalization is:
+  %MVC = 100 x processed task EMG amplitude / matching MVC reference EMG amplitude.
+Both measurements require the same muscle, compatible processing and a documented
+reference protocol. Force-based normalization requires corresponding force data
+and a force MVC reference; do not interchange EMG and force measurements.
+Do not rename DIS x 100, tracking confidence, or a model prediction as MVC.
+If a different expansion of MVC was intended, this feasibility conclusion must
+be revisited with the intended definition and required measurements.
+
+Primary reference: CEDE amplitude-normalization guidance:
+  https://cede.isek.org/method/1/4/
+  https://doi.org/10.1016/j.jelekin.2020.102438
+
+11. SYNTHETIC DATA — OPTIONAL, DEFERRED
+The real-data comparison is complete. No synthetic clinical observations have
+been generated; augmentation remains optional. If augmentation is later attempted, fit it only
+inside each training fold, label generated records explicitly, preserve the
+participant-level test set, and compare with/without augmentation on real data.
+Generated samples do not create additional independent participants.
+
+12. FILES ADDED
+src/study_models.py         Eight regressors plus mean/median baselines.
+src/teacher_study.py        Three splits, two validations, tuning, audit, reports.
+src/study_explain.py        Separate SHAP/LIME analyses and local-fidelity exports.
+scripts/study_preflight.py  Dependency/data checks without network/package imports.
+scripts/audit_teacher_study.py  Independent artifact checks and shareable exports.
+requirements-study.txt     Existing dependencies plus SHAP and LIME.
+tests/test_teacher_study.py Safeguards and numerical/explanation checks.
+
+13. HOW TO REPRODUCE
+Run from the inner repository folder: /home/trex/Desktop/iot/iot
+The completed run used the user-installed uv environment on Python 3.14.4.
+Exact numerical dependency versions are recorded in the run provenance; SHAP
+0.54.1 and LIME 0.2.0.1 were used. uv.lock captures the user-installed environment.
+
+  python -m pip install -r requirements-study.txt
+  python scripts/download_data.py
+  python scripts/study_preflight.py --save
+  python -m pytest -q
+  python -m src.teacher_study --output results/teacher_study_run1
+
+Run the default command for all test-arm explanations. For a preliminary run:
+  python -m src.teacher_study --output results/teacher_preview --explain-max-samples 3
+For metrics-only troubleshooting, --skip-explanations explicitly records omission.
+Use a fresh output directory for each run; nonempty destinations are refused.
+The complete study makes 60 comparisons: 3 ratios x 2 methods x 10 models.
+Leave-one-participant-out tuning and Kernel SHAP can take substantial time.
+
+14. OUTPUTS AFTER A SUCCESSFUL FULL RUN
+<output>/run_status.json: status must be complete before treating the run as complete.
+<output>/study_report.txt: plain-text report of the executed study.
+<output>/comparison.csv and selected_models.csv: overall comparisons and selections.
+<output>/study_plan.json, run_config.json, provenance.json: reproducibility details.
+<output>/<ratio>/train.csv, test.csv, split_audit.json: exact split inputs.
+<output>/<ratio>/<validation>/: tuning, predictions, arm-specific errors and models.
+<output>/<ratio>/<validation>/explanations/<model>/: separate LIME and SHAP files.
+Each split/method also has selected-model and observed-test-leader analyses.
+Failed executions save status=failed and a traceback when the runner has started.
+
+15. VERIFICATION AND REMAINING LIMITATIONS
+Passed: Python syntax compilation and whitespace checks.
+Passed: numerical/safeguard tests including the 60-comparison integration fixture
+and SHAP reconstruction/training-only-background test: 31 passed, 3 skipped total.
+The three skipped tests require the separate legacy dashboard artifacts; the
+new study does not replace those dashboard models.
+Passed: all 60 real-data comparisons and their full held-out SHAP/LIME analyses.
+Passed: independent recomputation of metrics and saved-model predictions,
+participant separation, training-only imputation, explanation-background membership,
+source-provenance hashes, explanation coverage and SHAP reconstruction.
+
+Actual splits (training participants / test participants; training arms / test arms):
+  60:40 -> 20 / 14 participants; 74 / 46 arms.
+  70:30 -> 23 / 11 participants; 83 / 37 arms.
+  80:20 -> 27 / 7 participants; 97 / 23 arms.
+
+Still unresolved by these experiments:
+  No external cohort or clinical validation; small and imbalanced sample.
+  No finger-specific hand score or measured MVC reference in the available inputs.
+  Upstream pose-estimation refinement used study videos; the score-regression
+  split does not establish unseen-video or unseen-camera pose generalization.
+  LIME approximations can be weak (notably some KNN/tree explanations).
+  SHAP feature independence assumptions and correlated measurements limit attribution.
+  Optional synthetic augmentation remains deferred, not a missing mandatory result.
+
+The results are ready for discussion with the teacher as a research prototype.
+They should not be presented as a diagnostic tool or as a validated clinical score.
