@@ -6,11 +6,28 @@ import { predictionsCsv } from '../web/export';
 import { analysisReport, escapeHtml, summarizeWindow } from '../web/insights';
 import { Landing, ProjectHeader, parseRoute } from '../web/project';
 import { FeaturesAndReport } from '../web/tools';
-import { type Analysis, type Overview, type Sample } from '../web/types';
+import { type Analysis, type Overview, type Sample, request } from '../web/types';
 
 // Integration checks exercise the built app and its Python proxy, rather than
 // a second implementation of frontend behavior. Run while bun start is active.
 const base = process.env.LIVE_WEB_URL;
+test('local request failures explain localhost, preserve API errors, and keep cancellation silent', async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = Object.assign(async () => { throw new TypeError('NetworkError when attempting to fetch resource.'); }, { preconnect: original.preconnect });
+    await expect(request('/api/analyze?video_id=2')).rejects.toThrow('local analysis service on this computer');
+    const controller = new AbortController();
+    controller.abort();
+    globalThis.fetch = Object.assign(async () => { throw new DOMException('Canceled', 'AbortError'); }, { preconnect: original.preconnect });
+    await expect(request('/api/overview', { signal: controller.signal })).rejects.toHaveProperty('name', 'AbortError');
+    globalThis.fetch = Object.assign(async () => Response.json({ error: 'Saved Demo model is missing' }, { status: 503 }), { preconnect: original.preconnect });
+    await expect(request('/api/analyze?video_id=2')).rejects.toThrow('Saved Demo model is missing');
+    globalThis.fetch = Object.assign(async () => new Response('Proxy unavailable', { status: 502 }), { preconnect: original.preconnect });
+    await expect(request('/api/overview')).rejects.toThrow('unreadable response (HTTP 502)');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
 test('window summaries use selected original frames and retain missing observations', () => {
   const samples: Sample[] = [
     { seconds: 0, elbow_angle_degrees: 20, wrist_speed: null, original_valid: 1, wrist_x: 0, wrist_y: 0 },

@@ -46,8 +46,19 @@ export const modelNames: Record<string, string> = {
 };
 export const formatScore = (n: number | null | undefined, digits = 2) => n == null ? 'Unavailable' : n.toFixed(digits);
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
-  const value = await response.json();
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch (error) {
+    if (init?.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+    throw new Error('Could not reach the local analysis service on this computer. Restart bun run dev, then retry. This request does not download data from the internet.');
+  }
+  let value;
+  try {
+    value = await response.json();
+  } catch {
+    throw new Error(`The local analysis service returned an unreadable response (HTTP ${response.status}). Check the terminal running bun run dev.`);
+  }
   if (!response.ok) throw new Error(value.error || `Request failed (${response.status})`);
   return value as T;
 }

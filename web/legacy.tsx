@@ -107,6 +107,7 @@ export function Demo({ overview, enhanced = false, initialVideo, initialSource =
   const [filename, setFilename] = useState('');
   const [recordFile, setRecordFile] = useState<File>();
   const [participant, setParticipant] = useState('');
+  const [retry, setRetry] = useState(0);
   const [search, setSearch] = useState('');
   const [timepoint, setTimepoint] = useState('all');
   const tabs = enhanced ? ['Movement', 'Compare recordings', 'Features & report', 'Evaluation', 'About the project'] : ['Movement', 'Evaluation', 'About the project'];
@@ -134,7 +135,7 @@ export function Demo({ overview, enhanced = false, initialVideo, initialSource =
       .catch(exc => { if (!controller.signal.aborted && sequence.current === id) setError(exc.message); })
       .finally(() => { if (sequence.current === id) setBusy(false); });
     return () => { controller.abort(); sequence.current++; };
-  }, [source, video]);
+  }, [source, video, retry]);
   function chooseFile(file?: File) {
     sequence.current++;
     setData(null); setError(''); setBusy(false); setFilename(file?.name || ''); setRecordFile(file);
@@ -165,7 +166,7 @@ export function Demo({ overview, enhanced = false, initialVideo, initialSource =
       {overview.demo?.available === false && <p className="warning">The saved Demo model is unavailable. Research results are still accessible from Research &amp; evidence.</p>}
       {source === 'study' && overview.demo && <p className="caption">Study examples contain participants held out from the trained {modelNames[overview.demo.model] || overview.demo.model} model.</p>}
       {busy && <p className="notice" role="status">Analyzing movement coordinates…</p>}
-      {error && <p className="error" role="alert">Could not analyze this recording: {error}</p>}
+      {error && <div className="error" role="alert"><p>Could not analyze this recording: {error}</p>{(source === 'study' || recordFile) && <button type="button" disabled={busy} onClick={() => source === 'study' ? setRetry(n => n + 1) : void upload()}>Retry record analysis</button>}</div>}
       {source === 'upload' && !data && !busy && !error && <p className="notice">Choose an individual coordinate CSV, then press Test record to view arm playback, predictions and tracking quality.</p>}
       {data && <>{data.prediction_notice && <p className={data.evaluation_status === 'held_out_participant' ? 'notice' : 'warning'} role="status">{data.prediction_notice}</p>}<p className="caption">{data.source} · {modelNames[data.model] || data.model}</p><div className="score-grid">{data.predictions.map(prediction => <section className="metric" key={prediction.arm_side}><div>{prediction.arm_side === 'left' ? 'Left' : 'Right'} arm · estimated score</div><strong>{prediction.predicted_score == null ? 'Unavailable' : `${formatScore(prediction.predicted_score)} / 1`}</strong>{prediction.clinician_score != null && <p className="caption">Clinician score: {formatScore(prediction.clinician_score)} / 1</p>}<p className="caption">Original tracking coverage: {(prediction.original_coverage * 100).toFixed(0)}%</p><p className="caption">Tracking confidence: {prediction.tracking_confidence_percent.toFixed(1)}% · input coverage, not prediction certainty</p>{prediction.prediction_unavailable_reason && <p className="warning">{prediction.prediction_unavailable_reason}</p>}{!prediction.eligible && <p className="warning">Insufficient valid data: {prediction.quality_reason}</p>}</section>)}</div></>}
       <div className="tabs section-grid" role="tablist" aria-label="Analysis sections">{tabs.map((name, i) => { const Icon = tabInfo[name].icon; return <button key={name} role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)} onKeyDown={e => {
