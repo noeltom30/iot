@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from sklearn.dummy import DummyRegressor
 
-from src.api import analyze, clean, held_out, overview
+from src.api import legacy_analyze as analyze, clean, held_out, legacy_overview
 from src.config import ROOT
 from src.features import FEATURE_NAMES
 from src.features import extract_features
@@ -48,7 +48,7 @@ def test_known_participant_without_fold_is_not_sent_to_final(config):
 
 @pytest.mark.skipif(not (ROOT / 'models/final_model.joblib').exists(), reason='Train models first')
 def test_study_and_exact_upload_match_oof_and_each_other():
-    data = overview()
+    data = legacy_overview()
     assert {m['model'] for m in data['metrics']} == {'dummy', 'ridge', 'random_forest'}
     assert data['artifact_count'] == 16
     video = data['recordings'][0]['video_id']

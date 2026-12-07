@@ -28,7 +28,7 @@ export function ShareStudyLink({ video }: { video: number | null }) {
   useEffect(() => { setMessage(''); setLink(''); }, [video]);
   if (video == null) return null;
   async function copy() {
-    const url = `${window.location.origin}${window.location.pathname}#/workspace?recording=${video}`;
+    const url = `${window.location.origin}${window.location.pathname}#/demo?recording=${video}`;
     try { await navigator.clipboard.writeText(url); setMessage('Study link copied'); setLink(''); }
     catch { setLink(url); setMessage('Copy the study link below'); }
   }

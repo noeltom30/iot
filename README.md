@@ -46,7 +46,11 @@ The default study explains every held-out arm for every model and saves a
 `study_report.txt`, comparison tables, exact train/test tables, participant audits,
 model artifacts and separate SHAP/LIME directories. Use a new output directory for
 each run. `run_status.json` records completion or failure. These outputs are
-separate from the existing dashboard's results/models. Optional synthetic data is deferred.
+stored separately from legacy inference models. The UI now reads the completed
+`results/teacher_study_run1` directly: Research & evidence displays all 60 comparisons,
+SHAP/LIME summaries and downloadable reports without needing `models/final_model.joblib`.
+The landing page shows the primary 80:20 experiment. Restart `bun run dev` after
+backend changes. Optional synthetic data is deferred.
 
 This project estimates a clinician's left and right proximal-arm dystonia amplitude scores during sitting at rest. It starts with the published MODYS-video coordinate CSVs. **No original video, camera, DeepLabCut installation, or pose extraction is required.**
 
@@ -84,18 +88,24 @@ The React website now opens on a project landing page with an illustrated coordi
 
 Use the navigation to open:
 
-- **Project overview** (`#/`): the project introduction and measured results.
-- **Analysis workspace** (`#/workspace`): searchable recordings and timepoint filters, coordinate upload, all original charts/results, playback speeds and wrist trails, a time-window inspector, side-by-side recording comparison, all 12 input features, notes, and downloadable HTML reports.
-- **Research & evidence** (`#/evidence`): complete model metrics, original evaluation figure, all feature importances and experiments, provenance and research limitations.
-- **Demo** (`#/demo`): the original recording workflow and analysis sections in a dark navy theme with periwinkle and teal accents. Large section tiles replace small tabs; CSV/JSON downloads, wrist-position/coverage charts and all evaluation data remain available. Existing `#/classic` links still open this page.
+- **Project overview** (`#/`): the project introduction, pipeline and measured results.
+- **Demo** (`#/demo`): animated arm playback, held-out study examples, individual CSV testing, comparison charts and record exports. Use `#/demo?source=upload` to open the upload form directly.
+- **Research & evidence** (`#/evidence`): complete model metrics, original evaluation figure, feature importances, experiments, provenance and research limitations.
 
-Page navigation is an always-visible tile grid with larger labels, descriptions, icons and an active-page indicator. It uses four columns on wide screens and two on smaller screens. Movement, Evaluation and About are also large section tiles, with the existing keyboard navigation retained.
+One **Demo** page is available alongside Project overview and Research & evidence. It restores shoulder–elbow–wrist playback, play/pause, scrubbing, playback speed, wrist trails, reset, arm charts and record comparison. The old duplicate workspace/classic routes remain removed.
 
-In the workspace, use **Compare recordings** to select a reference and optionally filter to the same pseudonymous participant. Score differences are descriptive, not treatment-response estimates. **Features & report** creates a standalone HTML report containing whole-recording scores, features, quality and notes; open it in a browser to print or save as PDF. Notes are held in page memory and clear when changing recordings. The time-window inspector computes descriptive window measurements without rerunning or replacing the full-recording score.
+The Demo uses the saved primary study model (Ridge selected by training-only CV in the 80:20 grouped-K-fold experiment). Its study selector lists only participants held out from that model: 13 recordings from 7 participants in the current run. No retraining or legacy `models/final_model.joblib` is required.
 
-**Copy study link** creates a URL such as `http://127.0.0.1:5173/#/workspace?recording=1`. The recipient needs access to that same running website and dataset. A localhost link alone does not publish or transfer the website. Uploaded files and notes are not embedded in links. See [the website upgrade report](reports/project_website_upgrade.md) for implementation and validation details.
+To test an individual record:
 
-After updating an already running demo, stop it with Ctrl+C and run `bun run dev` again so the Python API picks up feature values and comparison metadata. See [the parity checklist](reports/react_demo_parity.md) for the Demo comparison with `app.py`. If port 8000 is occupied by another instance, set `API_PORT` to a free port; both the launcher and Vite proxy use it. Production web port can be overridden with `PORT`.
+1. Open **Demo**, then choose **Upload individual record**.
+2. Select a DeepLabCut coordinate CSV with its three-row header and both arms’ shoulder/elbow/wrist x, y and likelihood columns (maximum 20 MB). A sample download is provided.
+3. If the record is a new visit of an existing study participant, enter their known study ID; otherwise leave it blank.
+4. Press **Test record**. Inspect animated motion, left/right predictions, tracking quality and extracted features; export CSV, JSON or an HTML report as needed.
+
+Uploads are analyzed in memory for the current session and do not alter the training data, saved models or study metrics. Exact known recordings are recognized by SHA-256, including visits without the selected rater’s labels. Scores for recognized or declared training participants are withheld while playback remains available. Unknown uploads (including a self-declared held-out ID without an exact recording match) are labeled unverified exploratory inference, not independent test results. Modified study files cannot reliably be recognized without their participant identity.
+
+After updating an already running application, stop it with Ctrl+C and run `bun run dev` again. If port 8000 is occupied, set `API_PORT` to a free port; both the launcher and Vite proxy use it. Override the production web port with `PORT`.
 
 **Tracking confidence** is the percentage of original frames with finite shoulder, elbow and wrist coordinates and all three landmark likelihoods strictly above the configured cutoff. Interpolated frames never increase this percentage. It describes input coverage, not probability of a correct score. A model-confidence percentage and calibrated prediction interval are unavailable. See [the repository review](reports/repository_review.md) and [completed checklist](TASK_CHECKLIST.md).
 

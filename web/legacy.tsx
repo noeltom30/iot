@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Activity, BarChart3, BookOpen, FileText, GitCompareArrows } from 'lucide-react';
 import { LineChart, Skeleton } from './charts';
 import { downloadFile, predictionsCsv } from './export';
-import { type Analysis, type Overview, type Side, formatScore, request } from './types';
+import { type Analysis, type Overview, type Side, formatScore, modelNames, request } from './types';
 import { CompareRecordings, FeaturesAndReport, ShareStudyLink, WindowInspector } from './tools';
 
 function DataTable({ rows, columns, label }: { rows: object[]; columns?: string[]; label: string }) {
@@ -30,6 +30,7 @@ function Importance({ rows }: { rows: Overview['importance'] }) {
 }
 
 export function Evaluation({ overview }: { overview: Overview }) {
+  if (overview.study) return <StudyEvaluation overview={overview}/>;
   return <>
     <p>Errors below come from five participant-grouped outer folds. Model tuning uses separate inner participant groups.</p>
     <DataTable label="Overall model evaluation" rows={overview.metrics} columns={['model', 'mae', 'rmse', 'participant_balanced_mae', 'fold_mae_std']}/>
@@ -41,13 +42,40 @@ export function Evaluation({ overview }: { overview: Overview }) {
   </>;
 }
 
+function StudyEvaluation({ overview }: { overview: Overview }) {
+  const study = overview.study!;
+  const split = study.primary_split.replace('_', ':');
+  return <>
+    <p className="notice">Completed study: eight regressors plus mean and median baselines, three participant splits and two validation methods. All {study.comparison.length} comparisons are available below.</p>
+    <h2>Primary experiment · {split}</h2>
+    <p>Participants are held out for testing. Grouped five-fold validation inside the training partition tunes model settings and selects {modelNames[study.selected_model] || study.selected_model} before test evaluation. These are test-participant errors, not outer-fold averages.</p>
+    <DataTable label="Primary participant-held-out model evaluation" rows={overview.metrics} columns={['model', 'cv_mae', 'mae', 'rmse', 'r2', 'participant_balanced_mae', 'selected_by_cv']}/>
+    <p className="caption">Lower MAE and RMSE are better. A model with the smallest observed test error is an exploratory test leader; it does not replace the model selected using training-only CV. R² may be negative. None of these values is classification accuracy.</p>
+    <h3>Actual participant and arm splits</h3><DataTable label="Actual participant train and test splits" rows={study.splits}/>
+    <p>Both arms and all visits from a participant remain together. The nominal 60:40, 70:30 and 80:20 ratios apply to participants; rounding and unequal recording counts change row percentages.</p>
+    {overview.evaluation_available && <figure><img className="evaluation-image" src="/api/evaluation.png" alt="All 60 model comparisons across three participant splits and two validation methods"/><figcaption>Held-out MAE for each split and validation method. Green marks the model selected by training-only CV.</figcaption></figure>}
+    <details><summary>All 60 comparisons · three splits and two validations</summary><p>group_kfold: grouped five-fold tuning. leave_one_participant_out: one training participant is left out at a time. Test participants stay separate for both methods. These experiments reuse participants and are not independent replications.</p><DataTable label="All study model comparisons" rows={study.comparison} columns={['split', 'validation', 'model', 'cv_mae', 'mae', 'rmse', 'r2', 'participant_balanced_mae', 'selected_by_cv']}/></details>
+    <h2>Separate SHAP and LIME analyses</h2>
+    <p>The following feature importances describe {modelNames[study.selected_model] || study.selected_model} in the primary experiment. Both explainers use training-only reference statistics and explain every held-out arm.</p>
+    <h3>SHAP · mean absolute contribution</h3><DataTable label="Primary selected model SHAP importance" rows={study.shap_importance}/>
+    <p className="caption">Kernel SHAP contributions use prediction-score units. Global absolute contributions show magnitude, not a uniform direction of effect.</p>
+    <h3>LIME · aggregate local weights</h3><DataTable label="Primary selected model LIME importance" rows={study.lime_importance}/>
+    <p className="caption">LIME weights summarize standardized local surrogate coefficients; their magnitudes are not directly comparable to SHAP. Local surrogate R² measures explanation fit, not clinical prediction performance.</p>
+    <details><summary>SHAP summaries for every model, split and validation</summary><DataTable label="All model SHAP summaries" rows={study.explanations} columns={['split', 'validation', 'model', 'shap_top_features', 'explained_samples', 'all_test_samples_explained']}/></details>
+    <details><summary>LIME summaries and explanation fidelity for every model</summary><DataTable label="All model LIME summaries" rows={study.explanations} columns={['split', 'validation', 'model', 'lime_top_features', 'lime_mean_local_r2', 'explained_samples']}/><p className="caption">Low local R² weakens a LIME explanation. Constant baselines have no nonzero feature effects; their local R² is not meaningful and is left blank. Attributions are associations, not clinical causes.</p></details>
+    <details><summary>Primary experiment left/right errors and provenance</summary><DataTable label="Primary experiment side-specific errors" rows={overview.side_metrics}/><p>Saved evaluation models: {overview.artifact_count}. Eligible arms: {overview.audit.eligible_arm_samples}; participants: {overview.audit.eligible_participants}. These are held-out evaluation bundles; no new all-data inference model is needed to display results.</p><p className="hash">Configuration SHA-256: {overview.config_sha256}</p><DataTable label="Study dependency versions" rows={Object.entries(overview.versions).map(([dependency, version]) => ({ dependency, version }))}/></details>
+    <div className="downloads">{Object.entries(study.reports).map(([name, href]) => <a key={name} href={href} download={name}>Download {name.endsWith('.pdf') ? 'PDF report' : name.endsWith('.md') ? 'Markdown report' : 'comparison CSV'}</a>)}</div>
+    <p className="caption">Full reports include local explanations, preprocessing, leakage controls and study limitations. No external or clinical validation is claimed.</p>
+  </>;
+}
+
 export function About() {
   return <>
     <p>This project estimates one clinician's proximal-arm dystonia amplitude scores during sitting at rest. It starts from the researchers' existing coordinate CSVs; no video extraction is performed.</p>
     <p>Scores are normalized clinical ratings. A value of 0.75 does not mean a 75% probability of disease. The small dataset, rater disagreement, camera projection, and tracking errors limit interpretation.</p>
     <p>Predictions are for research demonstrations and have not been validated for clinical decisions.</p>
     <p><a href="https://zenodo.org/records/5638470" target="_blank" rel="noreferrer">Dataset</a> · <a href="https://doi.org/10.3389/frobt.2023.1108114" target="_blank" rel="noreferrer">Paper</a> · <a href="https://github.com/RehabAUmc/modys-video" target="_blank" rel="noreferrer">Researchers' code</a></p>
-    <details><summary>Tracking confidence and preprocessing</summary><p>Tracking confidence is the percentage of original frames with finite shoulder, elbow and wrist coordinates and all three DeepLabCut likelihoods above the configured cutoff (0.8 by default) and at most 1. Interpolated frames never increase it. This is input quality, not prediction certainty. Calibrated model-confidence percentages and prediction intervals are unavailable.</p><p>Processing uses 25 Hz frame data, interpolation of internal gaps of at most five frames, seven-frame degree-two smoothing within valid segments and shoulder-width normalization. Prediction requires at least 60% original coverage, two seconds of valid observations, 20 valid adjacent frame pairs, reliable normalization scale and nondegenerate geometry.</p><p>Exact study CSV uploads are matched by SHA-256 and use a participant-held-out model. Other uploads use the final model fitted on the study cohort. Modified study files cannot reliably be recognized.</p></details>
+    <details><summary>Tracking confidence and preprocessing</summary><p>Tracking confidence is the percentage of original frames with finite shoulder, elbow and wrist coordinates and all three DeepLabCut likelihoods above the configured cutoff (0.8 by default) and at most 1. Interpolated frames never increase it. This is input quality, not prediction certainty. Calibrated model-confidence percentages and prediction intervals are unavailable.</p><p>Processing uses 25 Hz frame data, interpolation of internal gaps of at most five frames, seven-frame degree-two smoothing within valid segments and shoulder-width normalization. Prediction requires at least 60% original coverage, two seconds of valid observations, 20 valid adjacent frame pairs, reliable normalization scale and nondegenerate geometry.</p></details>
   </>;
 }
 
@@ -67,15 +95,18 @@ export function Movement({ data, side, setSide, enhanced = false }: { data: Anal
   </>;
 }
 
-export function Demo({ overview, enhanced = false, initialVideo }: { overview: Overview; enhanced?: boolean; initialVideo?: number }) {
-  const [source, setSource] = useState<'study' | 'upload'>('study');
-  const [video, setVideo] = useState(overview.recordings.some(row => row.video_id === initialVideo) ? initialVideo! : overview.recordings[0]?.video_id || 0);
+export function Demo({ overview, enhanced = false, initialVideo, initialSource = 'study' }: { overview: Overview; enhanced?: boolean; initialVideo?: number; initialSource?: 'study' | 'upload' }) {
+  const recordings = overview.demo?.recordings ?? overview.recordings;
+  const [source, setSource] = useState<'study' | 'upload'>(initialSource);
+  const [video, setVideo] = useState(recordings.some(row => row.video_id === initialVideo) ? initialVideo! : recordings[0]?.video_id || 0);
   const [data, setData] = useState<Analysis | null>(null);
   const [side, setSide] = useState<Side>('left');
   const [tab, setTab] = useState('Movement');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [filename, setFilename] = useState('');
+  const [recordFile, setRecordFile] = useState<File>();
+  const [participant, setParticipant] = useState('');
   const [search, setSearch] = useState('');
   const [timepoint, setTimepoint] = useState('all');
   const tabs = enhanced ? ['Movement', 'Compare recordings', 'Features & report', 'Evaluation', 'About the project'] : ['Movement', 'Evaluation', 'About the project'];
@@ -86,15 +117,16 @@ export function Demo({ overview, enhanced = false, initialVideo }: { overview: O
     Evaluation: { description: 'Model errors & experiments', icon: BarChart3 },
     'About the project': { description: 'Study scope & interpretation', icon: BookOpen },
   };
-  const filtered = overview.recordings.filter(row => (timepoint === 'all' || row.timepoint === timepoint) && (`${String(row.video_id).padStart(3, '0')} ${row.timepoint} P${row.participant_id}`).toLowerCase().includes(search.toLowerCase()));
+  const filtered = recordings.filter(row => (timepoint === 'all' || row.timepoint === timepoint) && (`${String(row.video_id).padStart(3, '0')} ${row.timepoint} P${row.participant_id}`).toLowerCase().includes(search.toLowerCase()));
   const sequence = useRef(0);
   useEffect(() => {
-    if (initialVideo != null && overview.recordings.some(row => row.video_id === initialVideo)) { setSource('study'); setVideo(initialVideo); }
-  }, [initialVideo, overview]);
+    setSource(initialSource);
+    if (initialVideo != null && recordings.some(row => row.video_id === initialVideo)) setVideo(initialVideo);
+  }, [initialVideo, initialSource, overview]);
   useEffect(() => {
     const controller = new AbortController();
     const id = ++sequence.current;
-    setData(null); setError(''); setFilename('');
+    setData(null); setError(''); setFilename(''); setRecordFile(undefined); setParticipant('');
     if (source !== 'study' || !video) { setBusy(false); return; }
     setBusy(true);
     request<Analysis>(`/api/analyze?video_id=${video}`, { signal: controller.signal })
@@ -103,31 +135,44 @@ export function Demo({ overview, enhanced = false, initialVideo }: { overview: O
       .finally(() => { if (sequence.current === id) setBusy(false); });
     return () => { controller.abort(); sequence.current++; };
   }, [source, video]);
-  async function upload(file?: File) {
+  function chooseFile(file?: File) {
+    sequence.current++;
+    setData(null); setError(''); setBusy(false); setFilename(file?.name || ''); setRecordFile(file);
+    if (file && file.size > 20 * 1024 * 1024) {
+      setError('Please upload a coordinate CSV smaller than 20 MB.'); setRecordFile(undefined);
+    }
+  }
+  async function upload() {
+    if (!recordFile) return;
+    const participantId = participant.trim() ? Number(participant) : undefined;
+    if (participantId != null && (!Number.isInteger(participantId) || participantId < 1)) {
+      setError('Study participant ID must be a positive integer.'); return;
+    }
     const id = ++sequence.current;
-    setData(null); setError(''); setBusy(false); setFilename(file?.name || '');
-    if (!file) return;
-    if (file.size > 20 * 1024 * 1024) { setError('Please upload a coordinate CSV smaller than 20 MB.'); return; }
-    setBusy(true);
+    setData(null); setError(''); setBusy(true);
+    const query = participantId == null ? '' : `?participant_id=${participantId}`;
     try {
-      const value = await request<Analysis>('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: file });
+      const value = await request<Analysis>(`/api/analyze${query}`, { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: recordFile });
       if (sequence.current === id) setData(value);
     } catch (exc) { if (sequence.current === id) setError((exc as Error).message); }
     finally { if (sequence.current === id) setBusy(false); }
   }
-  return <div className="legacy-app"><aside className="recording-sidebar"><h2>Recording</h2><fieldset><legend>Source</legend><label><input type="radio" name="source" checked={source === 'study'} onChange={() => setSource('study')}/>Study example</label><label><input type="radio" name="source" checked={source === 'upload'} onChange={() => setSource('upload')}/>Upload coordinates</label></fieldset>
-    {source === 'study' ? <>{enhanced && <><label className="field">Find a recording<input type="search" placeholder="Recording ID or participant…" value={search} onChange={e => setSearch(e.target.value)}/></label><label className="field">Timepoint<select value={timepoint} onChange={e => setTimepoint(e.target.value)}><option value="all">All timepoints</option>{[...new Set(overview.recordings.map(row => row.timepoint))].map(value => <option key={value}>{value}</option>)}</select></label><p className="caption">{filtered.length} matching recordings · current selection stays loaded</p></>}<label className="field">Sitting recording<select value={video} onChange={e => setVideo(Number(e.target.value))}>{(enhanced ? [...new Map([overview.recordings.find(row => row.video_id === video)!, ...filtered].filter(Boolean).map(row => [row.video_id, row])).values()] : overview.recordings).map(row => <option key={row.video_id} value={row.video_id}>Recording {String(row.video_id).padStart(3, '0')}{enhanced ? ` · ${row.timepoint} · P${row.participant_id}${!filtered.some(match => match.video_id === row.video_id) ? ' (current)' : ''}` : ''}</option>)}</select></label>{enhanced && <ShareStudyLink video={video}/>}</> : <div className="upload-field"><label className="field">DeepLabCut coordinate CSV<input type="file" accept=".csv,text/csv" onChange={e => { void upload(e.target.files?.[0]); e.target.value = ''; }}/></label><p className="caption">CSV · up to 20 MB</p>{filename && <div className="uploaded"><span>{filename}</span><button aria-label="Clear uploaded file" onClick={() => { void upload(); }}>×</button></div>}</div>}
+  return <div className="legacy-app"><aside className="recording-sidebar"><h2>Recording</h2><fieldset><legend>Source</legend><label><input type="radio" name="source" checked={source === 'study'} onChange={() => setSource('study')}/>Study example</label><label><input type="radio" name="source" checked={source === 'upload'} onChange={() => setSource('upload')}/>Upload individual record</label></fieldset>
+    {source === 'study' ? <>{enhanced && <><label className="field">Find a recording<input type="search" placeholder="Recording ID or participant…" value={search} onChange={e => setSearch(e.target.value)}/></label><label className="field">Timepoint<select value={timepoint} onChange={e => setTimepoint(e.target.value)}><option value="all">All timepoints</option>{[...new Set(recordings.map(row => row.timepoint))].map(value => <option key={value}>{value}</option>)}</select></label><p className="caption">{filtered.length} matching recordings · current selection stays loaded</p></>}<label className="field">Sitting recording<select value={video} onChange={e => setVideo(Number(e.target.value))}>{(enhanced ? [...new Map([recordings.find(row => row.video_id === video)!, ...filtered].filter(Boolean).map(row => [row.video_id, row])).values()] : recordings).map(row => <option key={row.video_id} value={row.video_id}>Recording {String(row.video_id).padStart(3, '0')}{enhanced ? ` · ${row.timepoint} · P${row.participant_id}${!filtered.some(match => match.video_id === row.video_id) ? ' (current)' : ''}` : ''}</option>)}</select></label>{enhanced && <ShareStudyLink video={video}/>}</> : <form className="upload-field" onSubmit={e => { e.preventDefault(); void upload(); }}><label className="field">Individual coordinate record (CSV)<input type="file" accept=".csv,text/csv" onChange={e => { chooseFile(e.target.files?.[0]); e.target.value = ''; }}/></label><p className="caption">DeepLabCut three-row header · shoulder, elbow and wrist x/y/likelihood for both arms · up to 20 MB.</p><label className="field">Known study participant ID (optional)<input type="number" min="1" step="1" value={participant} onChange={e => { sequence.current++; setParticipant(e.target.value); setData(null); setError(''); setBusy(false); }}/></label><p className="caption">Enter the ID for a new visit of an existing study participant. Leave blank for an unknown participant. Uploads are tested for this session and are not added to training.</p>{filename && <div className="uploaded"><span>{filename}</span><button type="button" aria-label="Clear uploaded file" onClick={() => chooseFile()}>×</button></div>}<button type="submit" disabled={!recordFile || busy}>{busy ? 'Testing record…' : 'Test record'}</button>{overview.study && <p className="caption"><a href="/api/demo/sample.csv" download="sample_arm_record.csv">Download a sample CSV</a></p>}</form>}
+
     <hr/><p className="caption">Shoulder → elbow → wrist</p><p className="caption">Research prototype · 2D movement · sitting at rest</p></aside>
-    <div className="demo-content"><header><div className="eyebrow">COORDINATE-BASED MOVEMENT ANALYSIS</div><h1>Arm Motion Lab</h1><p className="intro">Explore arm movement and estimate dystonia amplitude from existing joint coordinates. Select a study example or upload a coordinate CSV.</p></header>
+    <div className="demo-content"><header><div className="eyebrow">COORDINATE-BASED MOVEMENT ANALYSIS</div><h1>Arm Motion Lab</h1><p className="intro">Play the reconstructed shoulder–elbow–wrist motion, inspect tracking quality, or upload an individual coordinate record and test it.</p></header>
+      {overview.demo?.available === false && <p className="warning">The saved Demo model is unavailable. Research results are still accessible from Research &amp; evidence.</p>}
+      {source === 'study' && overview.demo && <p className="caption">Study examples contain participants held out from the trained {modelNames[overview.demo.model] || overview.demo.model} model.</p>}
       {busy && <p className="notice" role="status">Analyzing movement coordinates…</p>}
       {error && <p className="error" role="alert">Could not analyze this recording: {error}</p>}
-      {source === 'upload' && !data && !busy && !error && <p className="notice">Upload a coordinate CSV with the published DeepLabCut three-row header to explore its movement.</p>}
-      {data && <><p className="caption">{data.source} · sitting</p><div className="score-grid">{data.predictions.map(prediction => <section className="metric" key={prediction.arm_side}><div>{prediction.arm_side === 'left' ? 'Left' : 'Right'} arm · estimated score</div><strong>{prediction.predicted_score == null ? 'Unavailable' : `${formatScore(prediction.predicted_score)} / 1`}</strong>{prediction.clinician_score != null && <p className="caption">Clinician score: {formatScore(prediction.clinician_score)} / 1</p>}<p className="caption">Original tracking coverage: {(prediction.original_coverage * 100).toFixed(0)}%</p><p className="caption">Tracking confidence: {prediction.tracking_confidence_percent.toFixed(1)}% · input coverage, not prediction certainty</p>{!prediction.eligible && <p className="warning">Insufficient valid data: {prediction.quality_reason}</p>}</section>)}</div></>}
+      {source === 'upload' && !data && !busy && !error && <p className="notice">Choose an individual coordinate CSV, then press Test record to view arm playback, predictions and tracking quality.</p>}
+      {data && <>{data.prediction_notice && <p className={data.evaluation_status === 'held_out_participant' ? 'notice' : 'warning'} role="status">{data.prediction_notice}</p>}<p className="caption">{data.source} · {modelNames[data.model] || data.model}</p><div className="score-grid">{data.predictions.map(prediction => <section className="metric" key={prediction.arm_side}><div>{prediction.arm_side === 'left' ? 'Left' : 'Right'} arm · estimated score</div><strong>{prediction.predicted_score == null ? 'Unavailable' : `${formatScore(prediction.predicted_score)} / 1`}</strong>{prediction.clinician_score != null && <p className="caption">Clinician score: {formatScore(prediction.clinician_score)} / 1</p>}<p className="caption">Original tracking coverage: {(prediction.original_coverage * 100).toFixed(0)}%</p><p className="caption">Tracking confidence: {prediction.tracking_confidence_percent.toFixed(1)}% · input coverage, not prediction certainty</p>{prediction.prediction_unavailable_reason && <p className="warning">{prediction.prediction_unavailable_reason}</p>}{!prediction.eligible && <p className="warning">Insufficient valid data: {prediction.quality_reason}</p>}</section>)}</div></>}
       <div className="tabs section-grid" role="tablist" aria-label="Analysis sections">{tabs.map((name, i) => { const Icon = tabInfo[name].icon; return <button key={name} role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)} onKeyDown={e => {
         const next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
         if (next >= 0) { e.preventDefault(); setTab(tabs[next]); document.getElementById(`tab-${next}`)?.focus(); }
       }}><Icon className="section-tile-icon" size={23} aria-hidden="true"/><span className="section-tile-copy"><strong>{name}</strong><span>{tabInfo[name].description}</span></span></button>; })}</div>
-      {tabs.map((name, i) => <section key={name} role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={tab !== name}>{name === 'Movement' ? <Movement data={data} side={side} setSide={setSide} enhanced={enhanced}/> : name === 'Evaluation' ? <Evaluation overview={overview}/> : name === 'Compare recordings' ? tab === name && <CompareRecordings data={data} overview={overview}/> : name === 'Features & report' ? <FeaturesAndReport data={data}/> : <About/>}</section>)}
+      {tabs.map((name, i) => <section key={name} role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={tab !== name}>{name === 'Movement' ? <Movement data={data} side={side} setSide={setSide} enhanced={enhanced}/> : name === 'Evaluation' ? <Evaluation overview={overview}/> : name === 'Compare recordings' ? tab === name && <CompareRecordings data={data} overview={{ ...overview, recordings }}/> : name === 'Features & report' ? <FeaturesAndReport data={data}/> : <About/>}</section>)}
     </div></div>;
 }
 

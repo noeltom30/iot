@@ -4,7 +4,7 @@
 .navigation-hint{display:flex;align-items:center;gap:10px;color:#b9cbb8;font-size:14px}
 .project-header .project-brand>b{font-size:23px}
 .project-header .project-brand>b>span{font-size:9px}
-.project-header nav.page-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:static;background:none;border:0;padding:0;box-shadow:none}
+.project-header nav.page-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;position:static;background:none;border:0;padding:0;box-shadow:none}
 .project-header nav.page-grid>a.page-tile{display:flex;align-items:center;gap:13px;min-height:104px;padding:20px 16px;background:#17281f;border:1px solid #405742;border-radius:10px;color:#dcebd6;text-decoration:none;position:relative;min-width:0;white-space:normal;transition:background .15s,border-color .15s}
 .project-header nav.page-grid>a.page-tile:hover{background:#243b29;border-color:#b0efb9;color:#f1f7ec}
 .project-header nav.page-grid>a.page-tile.active{background:#273e2a;border:2px solid #b0efb9;padding:19px 15px;color:#e6f7da}
@@ -109,3 +109,7 @@
 @media(max-width:380px){.project-header{padding:18px 14px}.project-header .project-brand>b{font-size:20px}.project-header .project-brand>b>span{font-size:7px}.navigation-hint{font-size:11px;gap:5px;max-width:95px}.project-header nav.page-grid{gap:10px}.project-header nav.page-grid>a.page-tile{padding:14px;min-height:142px}.project-header nav.page-grid>a.page-tile.active{padding:13px}.page-tile-copy>strong{font-size:16px}.page-tile-copy>span{font-size:12px}.classic-view .score-grid{grid-template-columns:1fr}}
 @media(max-width:750px){.classic-view .legacy-app{display:block}.classic-view .recording-sidebar{position:static;width:100%;height:auto;padding:25px 22px}}
 @media(prefers-reduced-motion:reduce){.project-header nav.page-grid>a.page-tile{transition:none}}
+
+/* Individual-record upload actions remain readable on the restored Demo. */
+.project-app .enhanced-workspace .upload-field button[type=submit]{width:100%;min-height:44px;font-size:16px;margin-top:12px}
+.project-app .enhanced-workspace .upload-field input[type=number]{width:100%;min-height:44px;padding:9px 10px;background:#14251c;color:#eef3e9;border:1px solid #47634b;border-radius:6px;font-size:16px}
